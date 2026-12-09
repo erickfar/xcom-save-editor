@@ -346,8 +346,10 @@ class XcomEditor(tk.Tk):
                  font=font(9, "bold")).pack(side="left")
         tk.Label(bar, text="Doble clic en un valor para editarlo", bg=BG, fg=MUTED,
                  font=font(8)).pack(side="left", padx=12)
+        ttk.Button(bar, text="Refrescar", style="Ghost.TButton",
+                   command=self._populate_data_tree).pack(side="right")
         ttk.Button(bar, text="Contraer todo", style="Ghost.TButton",
-                   command=self._collapse_data).pack(side="right")
+                   command=self._collapse_data).pack(side="right", padx=(0, 6))
         wrap = tk.Frame(self.tab_data, bg=BG)
         wrap.pack(fill="both", expand=True, padx=16, pady=(0, 16))
         self.data_tree = ttk.Treeview(
@@ -1091,10 +1093,20 @@ class XcomEditor(tk.Tk):
                 return
             dlg = PropertyDialog(self, self.save, p, self._after_edit)
             self.wait_window(dlg)
+            if dlg.result:
+                try:
+                    self.data_tree.set(iid, "valor", self._value_text(p))
+                except tk.TclError:
+                    pass
         elif kind == "array_element":
             p, elem = value
             dlg = PropertyDialog(self, self.save, p, self._after_edit, array_element=elem)
             self.wait_window(dlg)
+            if dlg.result:
+                try:
+                    self.data_tree.set(iid, "valor", str(elem.value))
+                except tk.TclError:
+                    pass
 
     def _collapse_data(self):
         for iid in self.data_tree.get_children():
