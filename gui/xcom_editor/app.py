@@ -1287,7 +1287,7 @@ class XcomEditor(tk.Tk):
         if self._dirty:
             if not messagebox.askyesno(
                 T("Cambios sin guardar"),
-                T("Hay cambios sin guardar. ¿Descartarlos y cargar otra partida?"),
+                T("Hay cambios sin guardar. ¿Descartarlos para cambiar de idioma?"),
                 parent=self,
             ):
                 self.lang_var.set(i18n.language_name(self.language))

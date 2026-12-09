@@ -288,6 +288,8 @@ EN = {
     "Cambios sin guardar": "Unsaved changes",
     "Hay cambios sin guardar. ¿Descartarlos y cargar otra partida?":
         "There are unsaved changes. Discard them and load another save?",
+    "Hay cambios sin guardar. ¿Descartarlos para cambiar de idioma?":
+        "There are unsaved changes. Discard them to switch language?",
     "Cambios sin guardar · pulsa «Guardar cambios» para aplicarlos":
         "Unsaved changes · press “Save changes” to apply them",
     "¿Guardar los cambios en {name}?\n\nSe creará una copia de seguridad automática.":
