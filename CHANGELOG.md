@@ -21,6 +21,12 @@ Primera versión funcional del fork con GUI.
 - Pruebas sintéticas y contra partidas reales.
 - Documentación técnica, legal y de desarrollo.
 
+### Cambiado
+
+- Se eliminó `KNOWN.md` (contenía una tabla de nombres de objetos del juego) y se
+  sustituyó por `docs/CAMPOS-CONOCIDOS.md`, que solo documenta identificadores de
+  propiedades.
+
 ### Validación
 
 - 127 partidas EU parseadas y serializadas de forma exacta.
