@@ -333,6 +333,22 @@ EN = {
         "data section is not broken.",
     "En una partida táctica los nombres deben conservar la longitud.":
         "In a tactical save, names must keep their length.",
+    "versión de partida no soportada: 0x{version:x} (se admiten EU 0x0f y EW 0x10)":
+        "unsupported save version: 0x{version:x} (EU 0x0f and EW 0x10 are supported)",
+    "longitud de cabecera inválida: {length}": "invalid header length: {length}",
+    "CRC de cabecera incorrecto (archivo 0x{expected:08x}, calculado 0x{actual:08x})":
+        "header CRC mismatch (file 0x{expected:08x}, computed 0x{actual:08x})",
+    "CRC de datos incorrecto (archivo 0x{expected:08x}, calculado 0x{actual:08x})":
+        "data CRC mismatch (file 0x{expected:08x}, computed 0x{actual:08x})",
+    "el archivo es demasiado pequeño para ser una partida":
+        "the file is too small to be an XCOM save",
+    "la partida no contiene datos comprimidos": "the save contains no compressed data",
+    "tamaños de bloque inválidos @0x{offset:x}": "invalid block sizes @0x{offset:x}",
+    "bloque comprimido inválido @0x{offset:x}": "invalid compressed block @0x{offset:x}",
+    "cabecera de bloque incoherente @0x{offset:x}":
+        "inconsistent block header @0x{offset:x}",
+    "la partida descomprimida es demasiado grande":
+        "the uncompressed save is too large",
     "No se puede reconstruir una partida táctica con cambios de tamaño; usa valores del mismo tamaño.":
         "A tactical save cannot be rebuilt with size-changing edits; use "
         "same-size values.",

@@ -17,7 +17,7 @@ import struct
 from typing import List, Optional
 
 from .binary import ParseError, Reader, UPK_MAGIC, COMPRESSED_START, crc32b
-from . import lzo
+from . import i18n, lzo
 from .model import (
     ActorTemplate, ArrayElement, Checkpoint, Chunk, EnumValue, Header,
     NameEntry, Property, SaveFile, VERSION_ANDROID, VERSION_EU, VERSION_EW,
@@ -38,10 +38,10 @@ def parse_header(r: Reader, verify_crc: bool = True) -> Header:
     start = r.pos
     version = r.i32()
     if version not in SUPPORTED_VERSIONS:
-        raise ParseError(
-            f"versión de partida no soportada: 0x{version:x} "
-            f"(se admiten EU 0x0f y EW 0x10)"
-        )
+        raise ParseError(i18n.tr(
+            "versión de partida no soportada: 0x{version:x} "
+            "(se admiten EU 0x0f y EW 0x10)", version=version
+        ))
     r.version = version
     uncompressed_size = r.i32()
     game_number = r.i32()
@@ -66,23 +66,26 @@ def parse_header(r: Reader, verify_crc: bool = True) -> Header:
 
     header_len = struct.unpack_from("<i", r.data, 1016)[0]
     if not (0 < header_len <= 1016):
-        raise ParseError(f"longitud de cabecera inválida: {header_len}")
+        raise ParseError(i18n.tr("longitud de cabecera inválida: {length}",
+                                 length=header_len))
     hdr_crc = struct.unpack_from("<I", r.data, 1020)[0]
 
     if verify_crc:
         if version != VERSION_ANDROID:
             actual = crc32b(r.data[:header_len])
             if actual != hdr_crc:
-                raise ParseError(
-                    f"CRC de cabecera incorrecto (archivo 0x{hdr_crc:08x}, "
-                    f"calculado 0x{actual:08x})"
-                )
+                raise ParseError(i18n.tr(
+                    "CRC de cabecera incorrecto (archivo 0x{expected:08x}, "
+                    "calculado 0x{actual:08x})",
+                    expected=hdr_crc, actual=actual,
+                ))
         actual = crc32b(r.data[COMPRESSED_START:])
         if actual != compressed_crc:
-            raise ParseError(
-                f"CRC de datos incorrecto (archivo 0x{compressed_crc:08x}, "
-                f"calculado 0x{actual:08x})"
-            )
+            raise ParseError(i18n.tr(
+                "CRC de datos incorrecto (archivo 0x{expected:08x}, "
+                "calculado 0x{actual:08x})",
+                expected=compressed_crc, actual=actual,
+            ))
 
     return Header(
         version=version,
@@ -560,7 +563,7 @@ def _read_chunk(r: Reader, index: int) -> Chunk:
 
 def parse_bytes(data: bytes, path: str = "<memoria>", verify_crc: bool = True) -> SaveFile:
     if len(data) < COMPRESSED_START:
-        raise ParseError("el archivo es demasiado pequeño para ser una partida")
+        raise ParseError(i18n.tr("el archivo es demasiado pequeño para ser una partida"))
     r = Reader(data, 0, 0, "cabecera")
     header = parse_header(r, verify_crc=verify_crc)
     raw, _blocks = decompress_payload(data, header.version)

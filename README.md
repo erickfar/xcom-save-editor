@@ -9,6 +9,9 @@ para usarse sin editar JSON a mano.
 > titulares. Este repositorio no incluye archivos del juego, partidas, retratos,
 > textos de localización ni ningún otro material del juego.
 
+**Repositorio:** <https://github.com/erickfar/xcom-save-editor>  
+**Descarga portable:** <https://github.com/erickfar/xcom-save-editor/releases/latest>
+
 ## Estado
 
 - **Enemy Unknown (EU)**: probado con **127 partidas locales** (23 de geoscape y

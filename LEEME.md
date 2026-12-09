@@ -1,5 +1,8 @@
 # XCOM Save Editor — guía de la carpeta
 
+Repositorio: <https://github.com/erickfar/xcom-save-editor>  
+Descargas: <https://github.com/erickfar/xcom-save-editor/releases>
+
 Todo lo necesario para usar, compilar y publicar el editor está aquí.
 
 ```
