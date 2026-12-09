@@ -58,6 +58,13 @@ dist\XCOM_Save_Editor_portable.zip
 
 ## Publicar el repositorio
 
+El remoto `upstream` apunta al proyecto original. Para publicar el fork:
+
+```bash
+git remote add origin https://github.com/<usuario>/<repo>.git
+git push -u origin master
+```
+
 No subir:
 
 - partidas (`save*`, `profile.bin`), copias de `backups\`;
