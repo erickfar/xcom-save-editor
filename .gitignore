@@ -1,8 +1,40 @@
+# Build output
 build/
-test/
+build_*/
+dist/
+dist_*/
+*.spec
+*.log
+
+# Local tooling / virtual environments
+tools/
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Editor / OS
 .vs/
 .vscode/
-save10*
-#Qt config files
-*.user
+.idea/
+Thumbs.db
+desktop.ini
 
+# Application data
+backups/
+
+# Game data and research artifacts (never publish)
+*.sav
+/save[0-9]*
+/profile.bin
+*.rar
+*.7z
+*.zip
+_research/
+
+# Third-party submodules are fetched with git submodule
+json11/
+zlib/

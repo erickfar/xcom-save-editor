@@ -1,0 +1,538 @@
+"""Small modal dialogs used by the editor."""
+from __future__ import annotations
+
+import tkinter as tk
+from tkinter import ttk
+from typing import Callable, Optional
+
+from . import saver
+from .model import Property, SaveFile, XString
+from .sections import CountryRow, ItemRow, SoldierRow, UnitRow, STAT_LABELS
+from .theme import (
+    ACCENT, AMBER, BG, BORDER, DANGER, FG, MUTED, SURFACE, SURFACE_2,
+    SURFACE_3, font,
+)
+
+__all__ = [
+    "ValueDialog", "SoldierDialog", "ItemDialog", "CountryDialog",
+    "PropertyDialog",
+]
+
+
+def center(win: tk.Toplevel, parent: tk.Misc):
+    win.update_idletasks()
+    w = max(win.winfo_reqwidth(), 480)
+    h = win.winfo_reqheight()
+    x = parent.winfo_rootx() + (parent.winfo_width() - w) // 2
+    y = parent.winfo_rooty() + max(20, (parent.winfo_height() - h) // 3)
+    win.geometry(f"{w}x{h}+{max(0, x)}+{max(0, y)}")
+    win.lift()
+
+
+class BaseDialog(tk.Toplevel):
+    def __init__(self, parent, title: str, subtitle: str = ""):
+        super().__init__(parent)
+        self.configure(bg=BG)
+        self.title(title)
+        self.resizable(False, False)
+        self.transient(parent)
+        self.result = None
+        self._parent = parent
+
+        head = tk.Frame(self, bg=SURFACE, padx=18, pady=14)
+        head.pack(fill="x")
+        tk.Label(head, text=title, bg=SURFACE, fg=FG, font=font(14, "bold"),
+                 anchor="w").pack(fill="x")
+        if subtitle:
+            tk.Label(head, text=subtitle, bg=SURFACE, fg=MUTED, font=font(9),
+                     anchor="w", justify="left").pack(fill="x", pady=(3, 0))
+
+        self.body = tk.Frame(self, bg=BG, padx=18, pady=14)
+        self.body.pack(fill="both", expand=True)
+
+        self.footer = tk.Frame(self, bg=BG, padx=18, pady=12)
+        self.footer.pack(fill="x")
+        self.error = tk.Label(self.footer, text="", bg=BG, fg=DANGER, font=font(9),
+                              anchor="w", justify="left", wraplength=480)
+        self.error.pack(side="left", fill="x", expand=True)
+        ttk.Button(self.footer, text="Cancelar", style="TButton",
+                   command=self.cancel).pack(side="right", padx=(8, 0))
+        ttk.Button(self.footer, text="Aplicar", style="Accent.TButton",
+                   command=self.ok).pack(side="right")
+
+        self.bind("<Escape>", lambda e: self.cancel())
+        self.bind("<Return>", lambda e: self.ok())
+        self.protocol("WM_DELETE_WINDOW", self.cancel)
+        self.attributes("-topmost", True)
+
+        def show():
+            center(self, parent)
+            self.grab_set()
+            self.focus_force()
+        self.after(10, show)
+
+    def cancel(self):
+        self.result = None
+        self.destroy()
+
+    def ok(self):
+        try:
+            self.result = self.apply()
+        except Exception as exc:
+            self.error.configure(text=str(exc))
+            return
+        self.destroy()
+
+    def apply(self):
+        return True
+
+    def field(self, parent, row: int, label: str, widget, hint: str = ""):
+        tk.Label(parent, text=label, bg=BG, fg=MUTED, font=font(9),
+                 anchor="w").grid(row=row, column=0, sticky="w", pady=4, padx=(0, 12))
+        widget.grid(row=row, column=1, sticky="ew", pady=4)
+        if hint:
+            tk.Label(parent, text=hint, bg=BG, fg=MUTED, font=font(8),
+                     anchor="w").grid(row=row + 1, column=1, sticky="w", pady=(0, 2))
+        return widget
+
+
+class ValueDialog(BaseDialog):
+    """Single scalar value."""
+
+    def __init__(self, parent, title: str, label: str, value, kind: str = "int",
+                 minimum=None, maximum=None):
+        super().__init__(parent, title, label)
+        self.kind = kind
+        self.minimum = minimum
+        self.maximum = maximum
+        self.var = tk.StringVar(value=str(value))
+        grid = tk.Frame(self.body, bg=BG)
+        grid.pack(fill="x")
+        grid.columnconfigure(1, weight=1)
+        if kind == "bool":
+            self.var = tk.BooleanVar(value=bool(value))
+            w = ttk.Checkbutton(grid, variable=self.var, text="Activado")
+        else:
+            w = ttk.Entry(grid, textvariable=self.var, width=32)
+        self.field(grid, 0, label, w)
+        self.after(30, lambda: w.focus_set() if kind != "bool" else None)
+
+    def apply(self):
+        raw = self.var.get()
+        if self.kind == "int":
+            try:
+                value = int(raw, 10)
+            except ValueError:
+                raise ValueError("Introduce un número entero.")
+            if self.minimum is not None and value < self.minimum:
+                raise ValueError(f"El valor mínimo es {self.minimum}.")
+            if self.maximum is not None and value > self.maximum:
+                raise ValueError(f"El valor máximo es {self.maximum}.")
+            return value
+        if self.kind == "float":
+            try:
+                return float(raw.replace(",", "."))
+            except ValueError:
+                raise ValueError("Introduce un número válido.")
+        if self.kind == "bool":
+            return bool(self.var.get())
+        return raw
+
+    @classmethod
+    def ask_int(cls, parent, title, label, value, minimum=None, maximum=None):
+        dlg = cls(parent, title, label, value, "int", minimum, maximum)
+        parent.wait_window(dlg)
+        return dlg.result
+
+    @classmethod
+    def ask_float(cls, parent, title, label, value, minimum=None, maximum=None):
+        dlg = cls(parent, title, label, value, "float", minimum, maximum)
+        parent.wait_window(dlg)
+        return dlg.result
+
+    @classmethod
+    def ask_text(cls, parent, title, label, value):
+        dlg = cls(parent, title, label, value, "text")
+        parent.wait_window(dlg)
+        return dlg.result
+
+    @classmethod
+    def ask_bool(cls, parent, title, label, value):
+        dlg = cls(parent, title, label, value, "bool")
+        parent.wait_window(dlg)
+        return dlg.result
+
+
+class SoldierDialog(BaseDialog):
+    def __init__(self, parent, save: SaveFile, row, loc, on_saved: Callable):
+        tactical = isinstance(row, UnitRow)
+        title = "Editar unidad" if tactical else "Editar soldado"
+        subtitle = row.name if tactical else row.full_name
+        if tactical and not row.is_alien:
+            subtitle += "\nEn partidas tácticas, los nombres deben conservar la longitud."
+        super().__init__(parent, title, subtitle)
+        self.save = save
+        self.row = row
+        self.loc = loc
+        self.on_saved = on_saved
+
+        self.vars = {}
+        grid = tk.Frame(self.body, bg=BG)
+        grid.pack(fill="x")
+        grid.columnconfigure(1, weight=1)
+        grid.columnconfigure(3, weight=1)
+
+        soldier = row.soldier if tactical else row
+        editable_identity = not (tactical and row.is_alien)
+        r = 0
+        if editable_identity:
+            self._entry(grid, r, 0, "Nombre", "first", soldier.first)
+            self._entry(grid, r, 2, "Apellido", "last", soldier.last)
+            r += 1
+            self._entry(grid, r, 0, "Apodo", "nick", soldier.nickname)
+            self._rank_choices = [loc.rank(i) for i in range(8)]
+            self._rank_codes = list(range(8))
+            self._combo(grid, r, 2, "Rango", "rank", soldier.rank,
+                        self._rank_choices)
+            r += 1
+            self._int(grid, r, 0, "XP", "xp", soldier.xp, 0, 10_000_000)
+            self._int(grid, r, 2, "Bajas", "kills", soldier.kills, 0, 1_000_000)
+            r += 1
+            if not tactical:
+                self._int(grid, r, 0, "Misiones", "missions", soldier.missions, 0, 1_000_000)
+                self._int(grid, r, 2, "XP psiónico", "psi_xp", soldier.psi_xp, 0, 10_000_000)
+                r += 1
+        else:
+            tk.Label(grid, text="Unidad alienígena", bg=BG, fg=AMBER,
+                     font=font(10, "bold")).grid(row=0, column=0, columnspan=4,
+                                                 sticky="w", pady=(0, 8))
+            r = 1
+
+        tk.Frame(self.body, bg=BORDER, height=1).pack(fill="x", pady=10)
+        stats = tk.Frame(self.body, bg=BG)
+        stats.pack(fill="x")
+        stats.columnconfigure(1, weight=1)
+        stats.columnconfigure(3, weight=1)
+        sr = 0
+        if not tactical:
+            self._stat(stats, sr, 0, "PV", "hp", row, 0)
+            self._stat(stats, sr, 2, "Puntería", "aim", row, 1)
+            sr += 1
+            self._stat(stats, sr, 0, "Voluntad", "will", row, 7)
+            if len(row.stats_props) > 3:
+                self._stat(stats, sr, 2, "Movilidad", "mobility", row, 3)
+            sr += 1
+            if row.psi_rank_prop is not None:
+                self._int(stats, sr, 0, "Rango psiónico", "psi_rank", row.psi_rank, 0, 10)
+                sr += 1
+        else:
+            self._stat(stats, sr, 0, "PV máx. (base)", "hp", row, 0)
+            self._stat(stats, sr, 2, "Puntería", "aim", row, 1)
+            sr += 1
+            self._stat(stats, sr, 0, "Voluntad", "will", row, 7)
+            self._stat(stats, sr, 2, "PV actuales/máx.", "cur_hp", row, 0, current=True)
+            sr += 1
+            self._int(stats, sr, 0, "PV restantes", "low_hp",
+                      row.low_hp_prop.value if row.low_hp_prop is not None else 0,
+                      0, 100000)
+            sr += 1
+
+        self.after(40, self._first_focus)
+
+    def _first_focus(self):
+        for child in self.body.winfo_children():
+            for sub in child.winfo_children():
+                if isinstance(sub, ttk.Entry):
+                    sub.focus_set()
+                    return
+
+    def _entry(self, parent, row, col, label, key, value):
+        tk.Label(parent, text=label, bg=BG, fg=MUTED, font=font(9),
+                 anchor="w").grid(row=row, column=col, sticky="w", pady=4,
+                                  padx=(0, 8))
+        var = tk.StringVar(value=value or "")
+        ttk.Entry(parent, textvariable=var, width=22).grid(
+            row=row, column=col + 1, sticky="ew", pady=4, padx=(0, 14))
+        self.vars[key] = var
+
+    def _int(self, parent, row, col, label, key, value, minimum, maximum):
+        tk.Label(parent, text=label, bg=BG, fg=MUTED, font=font(9),
+                 anchor="w").grid(row=row, column=col, sticky="w", pady=4,
+                                  padx=(0, 8))
+        var = tk.StringVar(value=str(value))
+        ttk.Entry(parent, textvariable=var, width=14).grid(
+            row=row, column=col + 1, sticky="ew", pady=4, padx=(0, 14))
+        self.vars[key] = (var, minimum, maximum)
+
+    def _combo(self, parent, row, col, label, key, value, choices):
+        tk.Label(parent, text=label, bg=BG, fg=MUTED, font=font(9),
+                 anchor="w").grid(row=row, column=col, sticky="w", pady=4,
+                                  padx=(0, 8))
+        var = tk.StringVar(value=choices[value] if 0 <= value < len(choices) else "")
+        cb = ttk.Combobox(parent, textvariable=var, values=choices,
+                          state="readonly", width=20)
+        cb.grid(row=row, column=col + 1, sticky="ew", pady=4, padx=(0, 14))
+        self.vars[key] = var
+
+    def _stat(self, parent, row, col, label, key, rowdata, index, current=False):
+        props = rowdata.current_props if current else rowdata.stats_props
+        value = 0
+        if index < len(props):
+            value = props[index].value
+        tk.Label(parent, text=label, bg=BG, fg=MUTED, font=font(9),
+                 anchor="w").grid(row=row, column=col, sticky="w", pady=4,
+                                  padx=(0, 8))
+        var = tk.StringVar(value=str(value))
+        ttk.Entry(parent, textvariable=var, width=14).grid(
+            row=row, column=col + 1, sticky="ew", pady=4, padx=(0, 14))
+        self.vars[key] = (var, 0, 100000, index, current)
+
+    def apply(self):
+        save = self.save
+        row = self.row
+        soldier = row.soldier if isinstance(row, UnitRow) else row
+        editable_identity = not (isinstance(row, UnitRow) and row.is_alien)
+
+        if editable_identity:
+            for key, prop in (
+                ("first", soldier.first_prop), ("last", soldier.last_prop),
+                ("nick", soldier.nick_prop),
+            ):
+                if prop is not None:
+                    saver.set_string(save, prop.value, self.vars[key].get())
+            rank = self.vars["rank"].get()
+            if soldier.rank_prop is not None:
+                saver.set_int(save, soldier.rank_prop, self._rank_codes[
+                    self._rank_choices.index(rank)])
+            for key, prop in (
+                ("xp", soldier.xp_prop), ("kills", soldier.kills_prop),
+                ("missions", soldier.missions_prop), ("psi_xp", soldier.psi_xp_prop),
+                ("psi_rank", soldier.psi_rank_prop),
+            ):
+                if key in self.vars and prop is not None:
+                    var, lo, hi = self.vars[key]
+                    saver.set_int(save, prop, self._parse(var, lo, hi))
+
+        def set_stat(key, props):
+            if key not in self.vars:
+                return
+            var, lo, hi, index, current = self.vars[key]
+            prop_list = self.row.current_props if current else (
+                self.row.stats_props if isinstance(self.row, UnitRow) else self.row.stats_props)
+            if index < len(prop_list):
+                saver.set_int(save, prop_list[index], self._parse(var, lo, hi))
+
+        for key in ("hp", "aim", "will", "mobility"):
+            if key in self.vars:
+                var, lo, hi, index, current = self.vars[key]
+                if not isinstance(row, UnitRow):
+                    prop = row.stats_props[index] if index < len(row.stats_props) else None
+                else:
+                    prop = (row.stats_props[index] if index < len(row.stats_props)
+                            else None)
+                if prop is not None:
+                    saver.set_int(save, prop, self._parse(var, lo, hi))
+        if isinstance(row, UnitRow):
+            for key in ("cur_hp",):
+                if key in self.vars:
+                    var, lo, hi, index, current = self.vars[key]
+                    if index < len(row.current_props):
+                        saver.set_int(save, row.current_props[index],
+                                      self._parse(var, lo, hi))
+            if "low_hp" in self.vars and row.low_hp_prop is not None:
+                var, lo, hi = self.vars["low_hp"]
+                saver.set_int(save, row.low_hp_prop, self._parse(var, lo, hi))
+        self.on_saved()
+        return True
+
+    def _parse(self, var, lo, hi):
+        try:
+            value = int(var.get(), 10)
+        except ValueError:
+            raise ValueError("Introduce un número entero.")
+        if value < lo or value > hi:
+            raise ValueError(f"El valor debe estar entre {lo} y {hi}.")
+        return value
+
+
+class ItemDialog(BaseDialog):
+    def __init__(self, parent, save: SaveFile, row: ItemRow, on_saved: Callable):
+        super().__init__(parent, "Editar objeto", row.name)
+        self.save = save
+        self.row = row
+        self.on_saved = on_saved
+        grid = tk.Frame(self.body, bg=BG)
+        grid.pack(fill="x")
+        grid.columnconfigure(1, weight=1)
+        self.var = tk.StringVar(value=str(row.count))
+        ttk.Entry(grid, textvariable=self.var, width=18).grid(
+            row=0, column=1, sticky="w")
+        tk.Label(grid, text="Cantidad", bg=BG, fg=MUTED, font=font(9),
+                 anchor="w").grid(row=0, column=0, padx=(0, 12))
+        if row.archive_count is not None:
+            tk.Label(grid, text=f"Total histórico: {row.archive_count}",
+                     bg=BG, fg=MUTED, font=font(9)).grid(
+                row=1, column=0, columnspan=2, sticky="w", pady=(8, 0))
+
+    def apply(self):
+        try:
+            value = int(self.var.get(), 10)
+        except ValueError:
+            raise ValueError("Introduce un número entero.")
+        if value < 0 or value > 1_000_000:
+            raise ValueError("Cantidad fuera de rango.")
+        saver.set_number_element(self.save, self.row.element, value)
+        self.on_saved()
+        return True
+
+
+class CountryDialog(BaseDialog):
+    def __init__(self, parent, save: SaveFile, row: CountryRow, on_saved: Callable):
+        super().__init__(parent, "Editar país", row.name)
+        self.save = save
+        self.row = row
+        self.on_saved = on_saved
+        grid = tk.Frame(self.body, bg=BG)
+        grid.pack(fill="x")
+        grid.columnconfigure(1, weight=1)
+        self.funding = tk.StringVar(value=str(row.funding))
+        self.panic = tk.StringVar(value=str(row.panic))
+        self.satellite = tk.BooleanVar(value=row.satellite)
+        tk.Label(grid, text="Financiación", bg=BG, fg=MUTED, font=font(9)).grid(
+            row=0, column=0, sticky="w", pady=4, padx=(0, 12))
+        ttk.Entry(grid, textvariable=self.funding, width=16).grid(
+            row=0, column=1, sticky="w", pady=4)
+        tk.Label(grid, text="Pánico (0-5)", bg=BG, fg=MUTED, font=font(9)).grid(
+            row=1, column=0, sticky="w", pady=4, padx=(0, 12))
+        ttk.Entry(grid, textvariable=self.panic, width=16).grid(
+            row=1, column=1, sticky="w", pady=4)
+        ttk.Checkbutton(grid, text="Satélite", variable=self.satellite).grid(
+            row=2, column=0, columnspan=2, sticky="w", pady=(8, 0))
+
+    def apply(self):
+        try:
+            funding = int(self.funding.get(), 10)
+            panic = int(self.panic.get(), 10)
+        except ValueError:
+            raise ValueError("Introduce números enteros.")
+        if panic < 0 or panic > 5:
+            raise ValueError("El pánico debe estar entre 0 y 5.")
+        if self.row.funding_prop is not None:
+            saver.set_int(self.save, self.row.funding_prop, funding)
+        if self.row.panic_prop is not None:
+            saver.set_int(self.save, self.row.panic_prop, panic)
+        if self.row.satellite_prop is not None:
+            saver.set_bool(self.save, self.row.satellite_prop, bool(self.satellite.get()))
+        self.on_saved()
+        return True
+
+
+class PropertyDialog(BaseDialog):
+    """Edit a leaf from the generic data tree."""
+
+    def __init__(self, parent, save: SaveFile, prop: Property, on_saved: Callable,
+                 array_element=None):
+        kind = prop.kind
+        self.save = save
+        self.prop = prop
+        self.element = array_element
+        self.on_saved = on_saved
+        label = prop.name
+        if array_element is not None:
+            label = f"{prop.name} [{getattr(array_element, 'index', '')}]"
+        super().__init__(parent, "Editar valor", label)
+        grid = tk.Frame(self.body, bg=BG)
+        grid.pack(fill="x")
+        grid.columnconfigure(1, weight=1)
+
+        self.kind = "text"
+        self.var = None
+        if kind == "IntProperty":
+            self.kind = "int"
+            self.var = tk.StringVar(value=str(prop.value))
+            w = ttk.Entry(grid, textvariable=self.var, width=24)
+        elif kind == "FloatProperty":
+            self.kind = "float"
+            self.var = tk.StringVar(value=str(prop.value))
+            w = ttk.Entry(grid, textvariable=self.var, width=24)
+        elif kind == "BoolProperty":
+            self.kind = "bool"
+            self.var = tk.BooleanVar(value=bool(prop.value))
+            w = ttk.Checkbutton(grid, variable=self.var, text="Activado")
+        elif kind == "StrProperty":
+            self.kind = "string"
+            self.var = tk.StringVar(value=prop.value.text if prop.value else "")
+            w = ttk.Entry(grid, textvariable=self.var, width=42)
+        elif kind == "NameProperty":
+            self.kind = "name"
+            self.var = tk.StringVar(value=str(prop.value))
+            w = ttk.Entry(grid, textvariable=self.var, width=32)
+        elif kind == "ObjectProperty":
+            self.kind = "object"
+            self.var = tk.StringVar(value=str(prop.value))
+            w = ttk.Entry(grid, textvariable=self.var, width=24)
+        elif kind == "ByteProperty":
+            if prop.enum_type == "None":
+                self.kind = "int"
+                self.var = tk.StringVar(value=str(prop.value))
+                w = ttk.Entry(grid, textvariable=self.var, width=24)
+            else:
+                self.kind = "enum"
+                self.var = tk.StringVar(value=prop.enum_value.name if prop.enum_value else "")
+                self.number_var = tk.StringVar(value=str(prop.enum_value.number if prop.enum_value else 0))
+                w = tk.Frame(grid, bg=BG)
+                ttk.Entry(w, textvariable=self.var, width=26).pack(side="left")
+                tk.Label(w, text=" nº", bg=BG, fg=MUTED, font=font(8)).pack(side="left")
+                ttk.Entry(w, textvariable=self.number_var, width=8).pack(side="left", padx=(2, 0))
+        elif kind == "ArrayProperty" and array_element is not None:
+            self.kind = "int"
+            self.var = tk.StringVar(value=str(array_element.value))
+            w = ttk.Entry(grid, textvariable=self.var, width=24)
+        else:
+            self.kind = "readonly"
+            w = tk.Label(grid, text="Este valor no se puede editar directamente.",
+                         bg=BG, fg=MUTED, font=font(9))
+        self.field(grid, 0, label, w)
+
+    def apply(self):
+        if self.kind == "readonly":
+            return True
+        if self.kind == "int":
+            try:
+                value = int(self.var.get(), 10)
+            except ValueError:
+                raise ValueError("Introduce un número entero.")
+            if self.element is not None:
+                if self.prop.array_kind == "objects":
+                    saver.set_object_element(self.save, self.element, value)
+                else:
+                    saver.set_number_element(self.save, self.element, value)
+            elif self.prop.kind == "ByteProperty":
+                saver.set_enum_number(self.save, self.prop, value)
+            else:
+                saver.set_int(self.save, self.prop, value)
+        elif self.kind == "float":
+            try:
+                value = float(self.var.get().replace(",", "."))
+            except ValueError:
+                raise ValueError("Introduce un número válido.")
+            saver.set_float(self.save, self.prop, value)
+        elif self.kind == "bool":
+            saver.set_bool(self.save, self.prop, bool(self.var.get()))
+        elif self.kind == "string":
+            saver.set_string(self.save, self.prop.value, self.var.get())
+        elif self.kind == "name":
+            saver.set_name_text(self.save, self.prop, self.var.get())
+        elif self.kind == "object":
+            try:
+                saver.set_object(self.save, self.prop, int(self.var.get(), 10))
+            except ValueError:
+                raise ValueError("Introduce un índice de actor válido.")
+        elif self.kind == "enum":
+            try:
+                number = int(self.number_var.get(), 10)
+            except ValueError:
+                raise ValueError("El número del enum debe ser entero.")
+            saver.set_enum_number(self.save, self.prop, number)
+        self.on_saved()
+        return True

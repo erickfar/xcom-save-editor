@@ -1,47 +1,178 @@
-# xcomsave
+# XCOM Save Editor
 
-An open-source, portable library for reading XCOM Enemy Unknown/Enemy Within save files, plus some small utilities to convert an XCOM save to and from a somewhat readable JSON format. The utility supports both EU and EW and has also been tested with the Android version of the game.
+Editor gráfico de partidas para **XCOM: Enemy Unknown** y **XCOM: Enemy Within**
+(versiones de PC). Es un fork del proyecto [xcomsave](https://github.com/tracktwo/xcomsave)
+de tracktwo, con un núcleo reescrito en Python y una interfaz Tkinter pensada
+para usarse sin editar JSON a mano.
 
-Currently only strategy (geoscape) saves are supported. Tactical saves have a slightly different format that cannot be completely parsed yet. I don't have exhaustive save samples for most languages, but I have used to this to successfully read and write English, German, and Russian saves. If you encounter errors reading or writing a save with another language
-please let me know.
+> Proyecto no oficial. XCOM y sus contenidos son propiedad de sus respectivos
+> titulares. Este repositorio no incluye archivos del juego, partidas, retratos,
+> textos de localización ni ningún otro material del juego.
 
-## JSON Utilities
+## Estado
 
-The `xcom2json` and `json2xcom` tools convert from XCOM binary format to a JSON representation of the save file (and vice-versa). No real processing is done on the save, it's almost entirely a 1:1 translation from the binary format into a JSON representation. This makes it 
-easy to map the .json file contents to the classes found in the XComGame.upk and XComStrategyGame.upk package files, but some fields are non-obvious.
+- **Enemy Unknown (EU)**: probado con **127 partidas locales** (23 de geoscape y
+  104 tácticas). El serializador reproduce el contenido descomprimido byte a
+  byte en las 127.
+- **Enemy Within (EW)**: el formato está soportado y se probó con una partida
+  táctica de EW. No hay una partida EW de geoscape en la batería local; el
+  formato comparte la estructura del código original.
+- **Partidas tácticas (en misión)**: soportadas en modo seguro. Se edita el
+  primer bloque de la partida y se conserva intacta la sección desconocida que
+  el juego guarda después.
 
-Binary versions of the utilities are provided for Windows in the "Releases" tab. For other platforms, please build from source.
+## Funciones
 
-Information on how to use the tools can be found in [USAGE](USAGE.md), which should be read alongside the information on known entities found in [KNOWN](KNOWN.md).
+- **Detección automática** de la carpeta de partidas, incluida la redirección de
+  Documentos a otra unidad (OneDrive, `D:\...`, etc.).
+- Lista de partidas con ranura, tipo (geoscape/táctica), fecha, descripción,
+  ironman y autoguardado.
+- **Resumen** con dinero, científicos, ingenieros, soldados, satélites y pánico.
+- **Soldados**: nombre, apodo, rango, clase, estado, PV, puntería, voluntad, XP,
+  bajas y misiones.
+- **Unidades tácticas**: soldados y alienígenas, PV base, PV actuales, puntería,
+  voluntad, rango y XP.
+- **Objetos**: inventario con nombres leídos de la instalación del juego y
+  cantidades editables.
+- **Países**: financiación, pánico y satélite.
+- **Árbol de datos**: visor y editor de todas las propiedades de la partida
+  (enteros, flotantes, booleanos, textos, enums, referencias y arrays).
+- **Guardado seguro**: copia de seguridad automática, escritura atómica,
+  recálculo de CRC y verificación releyendo el archivo antes de sustituirlo.
+- Interfaz oscura en español, sin dependencias externas de Python (Tkinter).
 
-## Portable Save Library
+## Uso rápido
 
-The json utilities are built on top of a portable library xcomsave that does all the actual reading and writing of the xcom save. Developers looking to build save reading or modifying utilities can use this tool to handle the dirty work of managing the save file format. Please clone the library to build the xcomsave library for your platform. It's been tested to work on Windows and Linux. Mac support should be straightforward to add if it doesn't work out-of-the-box.
+1. Descomprime `XCOM_Save_Editor_portable.zip` en una carpeta escribible.
+2. Ejecuta `XCOM_Save_Editor.exe`.
+3. La app detecta las carpetas habituales:
+   - `Documentos\My Games\XCOM - Enemy Unknown\XComGame\SaveData`
+   - `Documentos\My Games\XCOM - Enemy Within\XComGame\SaveData`
+   - Si usas OneDrive o moviste Documentos, la app sigue la ruta real.
+4. Selecciona una partida, edita lo que necesites y pulsa **Guardar cambios**.
+5. Antes de sobrescribir se crea una copia en `backups\<fecha>\`.
 
-## Building from Source
+También puedes elegir la carpeta a mano con **Elegir carpeta…**.
 
-### All Platforms
+### Ejecutar desde el código
 
-CMake is needed for all platforms. Run it on the provided CMakeLists.txt file to build the project/build files for your platform. I recommend running it from a subdirectory (e.g. build) so it doesn't pollute the main repo with build artifacts.
+```bash
+python gui/run_editor.py
+```
 
-Use `git clone --recursive` to obtain the source otherwise the required `json11` and `zlib` submodules will not be populated and will need to be manually updated after cloning.
+Requisitos: Python 3.9 o superior con Tkinter (incluido en el instalador
+oficial de Windows). No hace falta instalar paquetes para ejecutar la app.
 
-### Windows
+Opcionalmente:
 
-Windows builds require Visual Studio 2017. Community Edition is free and will work fine, but older versions of Visual Studio will not.
+```bash
+python gui/run_editor.py --tab Soldados "C:\ruta\a\SaveData\save10"
+```
 
-### Linux
+## Partidas tácticas
 
-Requires GCC (or Clang), libiconv, and GNU make. Tested on Debian 8.
+El formato táctico no está completamente documentado por el proyecto original.
+Este editor encontró que:
 
-### MacOS X
+- tras el primer bloque hay una sección de estado que no se comprende por
+  completo (a menudo cientos de KB o varios MB);
+- las plantillas de actores guardan **3 bytes** de parámetros, no los 64 que
+  asumía el lector C++ original;
+- el primer bloque sí se puede leer y editar.
 
-The C++ compilers bundled with Xcode as of version 9.2 are too old to build this project. A more recent build of GCC or Clang is required, for example from Homebrew.
+Por seguridad:
 
-## Contributors
+- La sección desconocida se conserva **byte a byte**.
+- Los cambios numéricos (PV, puntería, XP, cantidades, etc.) no cambian el
+  tamaño del bloque y son los recomendados.
+- Los textos de una partida táctica deben conservar la misma longitud. El
+  editor lo avisa y lo impide si intentas cambiarla.
+- Haz siempre una copia antes de probar una partida editada en el juego.
 
-- [tracktwo](github.com/tracktwo), who created it;
-- [shaygover](github.com/shaygover), who added install instructions;
-- [skywalkerytx](github.com/skywalkerytx), who fixed date problems;
-- [golinski](github.com/golinski), who made the Enemy Unknown version;
-- [Anders1232](github.com/Anders1232), who merged the Enemy Unknown version;
+## Instalación y compilación
+
+### Ejecutable
+
+```bash
+python build_exe.py
+```
+
+Genera `dist/XCOM_Save_Editor/` y `dist/XCOM_Save_Editor_portable.zip`. Requiere
+PyInstaller:
+
+```bash
+python -m pip install pyinstaller
+```
+
+El ejecutable no está firmado. Windows SmartScreen o un antivirus pueden pedir
+confirmación la primera vez. Si prefieres evitarlo, ejecuta desde el código o
+compila tu propia copia.
+
+### Ayudante LZO nativo
+
+La compresión LZO se hace con `gui/native/xcom_lzo.dll`, construido a partir de
+minilzo (la misma librería que usa xcomsave). Para recompilarlo en Windows con
+Visual Studio:
+
+```bat
+cd gui\native
+build_native.bat
+```
+
+También se incluye el código fuente (`xcom_lzo.c`) y la licencia del proyecto
+original.
+
+## Estructura
+
+```
+XCOM-Save-Editor/
+├── gui/
+│   ├── run_editor.py          lanzador
+│   ├── assets/                icono de la aplicación
+│   ├── native/                ayudante LZO y su código fuente
+│   └── xcom_editor/
+│       ├── app.py             ventana principal
+│       ├── dialogs.py         diálogos de edición
+│       ├── parser.py          lector de partidas
+│       ├── model.py           modelo de datos
+│       ├── serializer.py      escritura completa del modelo
+│       ├── saver.py           parcheo, compresión, CRC y guardado
+│       ├── sections.py        vistas de alto nivel
+│       ├── paths.py           detección de carpetas
+│       ├── game_data.py       nombres leídos del juego (opcional)
+│       └── theme.py           tema visual
+├── tests/                     pruebas del núcleo
+├── docs/                      documentación técnica y legal
+├── xcom2json.cpp, xcomreader.cpp, xcomwriter.cpp, …
+│                              código C++ original del fork (referencia)
+└── build_exe.py               empaquetado con PyInstaller
+```
+
+## Pruebas
+
+```bash
+python tests/test_core.py -v
+```
+
+Las pruebas sintéticas funcionan en cualquier equipo. Las de partidas reales se
+activan si existe la carpeta de guardado (o con `XCOM_SAVE_DIR`).
+
+## Limitaciones
+
+- No soporta **XCOM 2** ni **War of the Chosen** (otro formato).
+- La sección táctica desconocida no se edita; solo se conserva.
+- No se incluyen nombres de objetos del juego: se leen de la instalación local
+  cuando está disponible. Si no se encuentra el juego, se muestran identificadores.
+- La interfaz está en español. Hay una presentación en inglés (`README.en.md`).
+- Los nombres de unidades alienígenas se muestran a partir del identificador de
+  clase guardado en la partida, no de textos del juego.
+
+## Créditos y licencia
+
+- [tracktwo/xcomsave](https://github.com/tracktwo/xcomsave) y sus colaboradores:
+  formato, lector/escritor C++ original y utilidades JSON.
+- minilzo (Markus Oberhumer) para la compresión LZO.
+- El núcleo Python y la interfaz son trabajo de este fork.
+
+Distribuido bajo **GPL-2.0** (ver [LICENSE](LICENSE)). No se incluye material
+del juego. Consulta [docs/AVISO-LEGAL.md](docs/AVISO-LEGAL.md).

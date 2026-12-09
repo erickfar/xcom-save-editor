@@ -1,0 +1,122 @@
+# Desarrollo
+
+## Requisitos
+
+- Windows 10/11 (probado en Windows con Python 3.9 x64).
+- Python 3.9+ con Tkinter.
+- Para empaquetar: PyInstaller 5.13+ (probado con 5.13.2).
+- Para recompilar el ayudante LZO: Visual Studio 2015 o superior (MSVC).
+
+La app no necesita paquetes de Python para ejecutarse.
+
+## Ejecutar desde el código
+
+```bash
+python gui/run_editor.py
+```
+
+Con una partida concreta y una pestaña inicial (útil para pruebas):
+
+```bash
+python gui/run_editor.py --tab Soldados "C:\...\SaveData\save10"
+```
+
+## Pruebas
+
+```bash
+python tests/test_core.py -v
+```
+
+- `SyntheticTests` construye una partida mínima y prueba parseo, edición,
+  serialización, guardado y backup.
+- `RealSavesTests` usa la carpeta real de Documentos o `XCOM_SAVE_DIR`.
+
+Para ejecutar solo las sintéticas en un equipo sin XCOM, las reales se omiten
+automáticamente.
+
+## Compilar el ejecutable
+
+```bash
+python -m pip install pyinstaller
+python build_exe.py
+```
+
+- `--onedir` (por defecto): `dist/XCOM_Save_Editor/`.
+- `--onefile`: añade el argumento al script.
+
+El script copia README, licencia y documentación al lado del ejecutable y genera
+un ZIP portable.
+
+Si PyInstaller no está en el Python global, crea un entorno dentro de
+`tools/venv`:
+
+```bash
+python -m venv tools/venv
+tools/venv/Scripts/python -m pip install pyinstaller
+tools/venv/Scripts/python build_exe.py
+```
+
+`tools/` no se publica.
+
+## Ayudante LZO
+
+`gui/native/xcom_lzo.c` envuelve minilzo con tres funciones exportadas:
+
+```c
+int xcom_lzo_init(void);
+int xcom_lzo_decompress(const unsigned char*, lzo_uint, unsigned char*, lzo_uint*);
+int xcom_lzo_compress(const unsigned char*, lzo_uint, unsigned char*, lzo_uint*);
+```
+
+Compilación (x64, CRT estático):
+
+```bat
+call "C:\Program Files (x86)\Microsoft Visual Studio 14.0\VC\vcvars64.bat"
+cl /nologo /LD /MT /O2 /D_CRT_SECURE_NO_WARNINGS ^
+   /I"..\..\minilzo-2.09" ^
+   xcom_lzo.c "..\..\minilzo-2.09\minilzo.c" /Fe:xcom_lzo.dll
+```
+
+El resultado se copia a `gui/native/xcom_lzo.dll`. `lzo.py` lo busca en:
+
+1. `XCOM_LZO_DLL` (variable de entorno),
+2. `native/` junto al ejecutable o al paquete,
+3. `_MEIPASS/native` en PyInstaller,
+4. `gui/native/` en el repositorio.
+
+## Añadir un campo a una vista
+
+1. Localiza la clase del checkpoint en `sections.py` (`XGStrategySoldier`,
+   `XGHeadQuarters`, `XGCountry`, etc.).
+2. Obtén la propiedad con `_prop`, `_struct_prop` o `_static`.
+3. Añade el valor al dataclass de la fila y a la tabla de `app.py`.
+4. Para editar, guarda la propiedad en la fila y llama a `saver.set_int`,
+   `set_string`, etc.
+5. Añade una prueba sintética o real.
+
+## Convenciones
+
+- Los offsets son **absolutos dentro del payload descomprimido**, no del archivo.
+- No se usan dependencias externas en el núcleo.
+- Los textos de UI están en español; los identificadores y comentarios técnicos
+  pueden estar en inglés.
+- Cualquier cambio en el parser debe ir acompañado de una comprobación de
+  serialización exacta (`encode_raw(save) == save.uncompressed`).
+
+## Depuración
+
+- `Registro` en la app muestra la carga, guardado y errores.
+- `run_editor.py` escribe un log de arranque en
+  `%TEMP%\xcom_save_editor_crash.log` si algo falla antes de abrir la ventana.
+- Para inspeccionar una propiedad concreta:
+
+```python
+from xcom_editor.parser import parse_save
+from xcom_editor.sections import strategy_soldiers
+from xcom_editor.game_data import Localization
+
+save = parse_save(r"...\save10")
+loc = Localization(save.header.language)
+for s in strategy_soldiers(save, loc):
+    print(s.full_name, s.rank_name, s.hp, s.aim, s.will)
+```

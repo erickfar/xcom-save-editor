@@ -1,0 +1,20 @@
+XCOM Save Editor
+================
+
+This project is a fork of xcomsave by tracktwo and contributors:
+https://github.com/tracktwo/xcomsave
+
+Original C++ library and JSON utilities:
+Copyright (C) 2015 tracktwo and contributors.
+Licensed under the GNU General Public License, version 2 or later.
+
+LZO compression:
+minilzo 2.09, Copyright (C) 1996-2017 Markus F. X. J. Oberhumer.
+See minilzo-2.09/COPYING and the LZO licence notices in that directory.
+
+Python port, Tkinter GUI, tactical-save support, tests and documentation:
+Copyright (C) 2026 the XCOM Save Editor contributors.
+Licensed under the GNU General Public License, version 2 or later.
+
+XCOM, XCOM: Enemy Unknown and XCOM: Enemy Within are trademarks of their
+respective owners. This project is unofficial and ships no game assets.
