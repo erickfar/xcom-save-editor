@@ -9,6 +9,7 @@ import sys
 from dataclasses import dataclass
 from typing import Iterable, List, Optional
 
+from . import i18n
 from .binary import ParseError, Reader
 from .parser import parse_header, is_save_file
 from .model import VERSION_ANDROID, VERSION_EU, VERSION_EW
@@ -59,10 +60,12 @@ class SaveInfo:
     error: str = ""
 
     @property
+    def kind_key(self) -> str:
+        return "tactical" if self.tactical else "geoscape"
+
+    @property
     def kind(self) -> str:
-        if self.tactical:
-            return "Táctica"
-        return "Geoscape"
+        return i18n.tr("Táctica") if self.tactical else i18n.tr("Geoscape")
 
     @property
     def game(self) -> str:

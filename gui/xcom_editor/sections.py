@@ -4,19 +4,15 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
+from . import i18n
 from .game_data import Localization
 from .model import Checkpoint, Property, SaveFile, prop_by_name, props_by_name
 
 __all__ = [
     "Summary", "SoldierRow", "ItemRow", "CountryRow", "UnitRow",
     "build_summary", "strategy_soldiers", "tactical_units", "storage_items",
-    "countries", "STAT_LABELS",
+    "countries",
 ]
-
-STAT_LABELS = {
-    0: "PV", 1: "Puntería", 2: "Psi", 3: "Movilidad", 4: "Armadura",
-    7: "Voluntad", 10: "Defensa",
-}
 
 
 
@@ -167,7 +163,7 @@ class SoldierRow:
     will: int
     stats: List[int]
     stats_props: List[Property]
-    status: str
+    status_key: str = "active"
     unit: Optional[Checkpoint] = None
     current_stats: List[int] = field(default_factory=list)
     current_props: List[Property] = field(default_factory=list)
@@ -183,6 +179,16 @@ class SoldierRow:
     psi_rank_prop: Optional[Property] = None
     psi_tested_prop: Optional[Property] = None
     low_hp_prop: Optional[Property] = None
+
+    @property
+    def status(self) -> str:
+        if self.status_key == "kia":
+            return i18n.tr("KIA")
+        if self.status_key == "mia":
+            return i18n.tr("MIA")
+        if self.status_key == "wounded":
+            return i18n.tr("Herido ({days} d)", days=self.wounded)
+        return i18n.tr("Activo")
 
     @property
     def full_name(self) -> str:
@@ -276,13 +282,13 @@ def _soldier_from_checkpoint(cp: Checkpoint, loc: Localization) -> SoldierRow:
     missions = int(missions_p.value) if missions_p is not None else 0
 
     if kia:
-        status = "KIA"
+        status_key = "kia"
     elif mia:
-        status = "MIA"
+        status_key = "mia"
     elif wounded > 0:
-        status = f"Herido ({wounded} d)"
+        status_key = "wounded"
     else:
-        status = "Activo"
+        status_key = "active"
 
     return SoldierRow(
         checkpoint=cp, first=_text(soldier, "strFirstName"),
@@ -299,7 +305,7 @@ def _soldier_from_checkpoint(cp: Checkpoint, loc: Localization) -> SoldierRow:
         hp=stats[0] if len(stats) > 0 else 0,
         aim=stats[1] if len(stats) > 1 else 0,
         will=stats[7] if len(stats) > 7 else 0,
-        stats=stats, stats_props=stats_props, status=status,
+        stats=stats, stats_props=stats_props, status_key=status_key,
         first_prop=first_p, last_prop=last_p, nick_prop=nick_p,
         rank_prop=rank_p, xp_prop=xp_p, psi_xp_prop=psi_xp_p,
         kills_prop=kills_p, missions_prop=missions_p,
@@ -331,7 +337,9 @@ def storage_items(save: SaveFile, loc: Localization) -> List[ItemRow]:
     archive_values = [e.value for e in archive.elements] if archive is not None and archive.kind == "ArrayProperty" else []
     for i, element in enumerate(arr.elements):
         enum_name = names[i][0] if i < len(names) else ""
-        name = names[i][1] if i < len(names) else (enum_name.replace("eItem_", "") or f"Objeto #{i}")
+        name = names[i][1] if i < len(names) else (
+            enum_name.replace("eItem_", "") or i18n.tr("Objeto #{n}", n=i)
+        )
         if not enum_name:
             enum_name = f"eItem_{i}"
         rows.append(ItemRow(
@@ -395,7 +403,7 @@ def build_summary(save: SaveFile, loc: Localization) -> Summary:
         summary.panic_avg = sum(c.panic for c in countries_list) / len(countries_list)
     soldiers = strategy_soldiers(save, loc)
     summary.soldiers_total = len(soldiers)
-    summary.soldiers_ready = sum(1 for s in soldiers if s.status == "Activo")
+    summary.soldiers_ready = sum(1 for s in soldiers if s.status_key == "active")
     summary.soldiers_wounded = sum(1 for s in soldiers if s.wounded > 0 and not s.kia and not s.mia)
     summary.soldiers_kia = sum(1 for s in soldiers if s.kia)
     summary.soldiers_mia = sum(1 for s in soldiers if s.mia)

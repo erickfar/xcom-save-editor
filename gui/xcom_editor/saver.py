@@ -13,6 +13,7 @@ import tempfile
 import time
 from typing import Optional, Tuple
 
+from . import i18n
 from .binary import ParseError, UPK_MAGIC, COMPRESSED_START, crc32b
 from .model import (
     SaveFile, Property, XString, VERSION_EU,
@@ -125,10 +126,10 @@ def save_file(save: SaveFile, target: Optional[str] = None,
     if not save.dirty:
         return target
     if save.tactical and save.rebuild_needed:
-        raise ParseError(
+        raise ParseError(i18n.tr(
             "No se puede reconstruir una partida táctica con cambios de tamaño; "
             "usa valores del mismo tamaño."
-        )
+        ))
     result = rebuild(save)
     if verify:
         _verify(save, result)
@@ -245,9 +246,9 @@ def set_name_text(save: SaveFile, prop: Property, text: str):
         except UnicodeEncodeError:
             same = False
         if not same:
-            raise ParseError(
+            raise ParseError(i18n.tr(
                 "En una partida táctica los nombres deben conservar la longitud."
-            )
+            ))
     prop.value = text
     old_len = len(old.encode("latin-1")) + 1
     try:
@@ -310,10 +311,10 @@ def set_string(save: SaveFile, xstr: XString, text: str):
         except UnicodeEncodeError:
             new_len = -1
         if new_len != old_len:
-            raise ParseError(
+            raise ParseError(i18n.tr(
                 "En una partida táctica los textos deben conservar la misma "
                 "longitud para no romper la sección de datos que conservamos."
-            )
+            ))
     xstr.text = text
     if not xstr.is_wide:
         try:

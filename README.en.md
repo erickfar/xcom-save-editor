@@ -32,7 +32,8 @@ Python/Tkinter.
   strings, enums, references, arrays).
 - Safe saving: automatic backup, atomic write, CRC rebuild and re-read
   verification before replacing the file.
-- Dark Spanish UI, no third-party Python runtime dependencies (Tkinter only).
+- Dark **Spanish/English UI** with a live language selector and saved
+  preference; no third-party Python runtime dependencies (Tkinter only).
 
 ## Quick start
 
@@ -101,7 +102,8 @@ Synthetic tests run everywhere. Real-save tests run when the save folder exists
 - No XCOM 2 / War of the Chosen support (different format).
 - The tactical trailing section is preserved, not edited.
 - Item names are read from the local game; if not found, identifiers are shown.
-- The UI is Spanish; this document is the English overview.
+- The UI is available in Spanish and English; this document is the English
+  overview.
 
 ## Credits and licence
 

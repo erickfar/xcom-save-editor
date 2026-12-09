@@ -1,0 +1,339 @@
+"""Tiny translation layer.
+
+Spanish strings are the source keys; the English table maps them to English.
+Keeping the Spanish text as the key makes the code readable and avoids a second
+set of identifiers for every label.
+"""
+from __future__ import annotations
+
+import json
+import locale
+import os
+import tempfile
+
+__all__ = ["LANGUAGES", "LANG", "tr", "set_language", "load_language",
+           "save_language", "language_name"]
+
+LANGUAGES = {"es": "Español", "en": "English"}
+LANG = "es"
+
+
+def language_name(code: str) -> str:
+    return LANGUAGES.get(code, code)
+
+
+def _settings_path() -> str:
+    base = os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()
+    folder = os.path.join(base, "XCOM Save Editor")
+    try:
+        os.makedirs(folder, exist_ok=True)
+    except OSError:
+        folder = tempfile.gettempdir()
+    return os.path.join(folder, "settings.json")
+
+
+def load_language() -> str:
+    code = os.environ.get("XCOM_EDITOR_LANG", "").lower()
+    if code in LANGUAGES:
+        return code
+    try:
+        with open(_settings_path(), "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        code = str(data.get("language", "")).lower()
+        if code in LANGUAGES:
+            return code
+    except (OSError, ValueError):
+        pass
+    try:
+        system = locale.getdefaultlocale()[0] or ""
+    except Exception:
+        system = ""
+    return "es" if system.lower().startswith("es") else "en"
+
+
+def save_language(code: str):
+    try:
+        path = _settings_path()
+        data = {}
+        if os.path.isfile(path):
+            try:
+                with open(path, "r", encoding="utf-8") as fh:
+                    data = json.load(fh)
+            except (OSError, ValueError):
+                data = {}
+        data["language"] = code
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False, indent=2)
+    except OSError:
+        pass
+
+
+def set_language(code: str):
+    global LANG
+    if code in LANGUAGES:
+        LANG = code
+
+
+def tr(text: str, **kwargs) -> str:
+    value = EN.get(text, text) if LANG == "en" else text
+    if kwargs:
+        try:
+            value = value.format(**kwargs)
+        except (KeyError, IndexError, ValueError):
+            pass
+    return value
+
+
+EN = {
+    # Header / chrome
+    "Enemy Unknown / Enemy Within · editor de partidas":
+        "Enemy Unknown / Enemy Within · save editor",
+    "Abrir carpeta": "Open folder",
+    "Actualizar": "Refresh",
+    "Acerca de": "About",
+    "PARTIDAS EN": "SAVES IN",
+    "Elegir carpeta…": "Choose folder…",
+    "PARTIDAS": "SAVES",
+    "Nº": "No.",
+    "Tipo": "Type",
+    "Fecha": "Date",
+    "Descripción": "Description",
+    "Selecciona una partida": "Select a save",
+    "Sin cambios": "No changes",
+    "● CAMBIOS SIN GUARDAR": "● UNSAVED CHANGES",
+    "Guardar cambios": "Save changes",
+    "Recargar partida": "Reload save",
+    "Descartar": "Discard",
+    "Guardar": "Save",
+    "Cancelar": "Cancel",
+    "Aplicar": "Apply",
+    "Editar": "Edit",
+    "Editar seleccionado": "Edit selected",
+    "Refrescar": "Refresh",
+    "Contraer todo": "Collapse all",
+    "FILTRAR": "FILTER",
+    "Buscar…": "Search…",
+
+    # Tabs
+    "Resumen": "Summary",
+    "Soldados": "Soldiers",
+    "Unidades": "Units",
+    "Objetos": "Items",
+    "Países": "Countries",
+    "Datos": "Data",
+    "Registro": "Log",
+
+    # Status / save types
+    "Táctica": "Tactical",
+    "Geoscape": "Geoscape",
+    "Activo": "Active",
+    "Herido ({days} d)": "Wounded ({days} d)",
+    "KIA": "KIA",
+    "MIA": "MIA",
+    "Sí": "Yes",
+    "No": "No",
+    "Alien": "Alien",
+    "XCOM": "XCOM",
+    "Ironman": "Ironman",
+    "Autoguardado": "Autosave",
+    "Partida táctica (en misión)": "Tactical save (in mission)",
+    "AUTOGUARDADO": "AUTOSAVE",
+    "IRONMAN": "IRONMAN",
+
+    # Summary
+    "Dinero": "Cash",
+    "Científicos": "Scientists",
+    "Ingenieros": "Engineers",
+    "Satélites": "Satellites",
+    "Pánico máx.": "Max panic",
+    "Turno": "Turn",
+    "Unidades": "Units",
+    "Alienígenas": "Aliens",
+    "Créditos disponibles": "Available credits",
+    "Personal de laboratorio": "Laboratory staff",
+    "Personal de taller": "Workshop staff",
+    "{ready} listos · {wounded} heridos · {kia} KIA":
+        "{ready} ready · {wounded} wounded · {kia} KIA",
+    "Países con satélite": "Countries with a satellite",
+    "Media {avg:.1f} / 5": "Average {avg:.1f} / 5",
+    "Turno actual de la misión": "Current mission turn",
+    "{soldiers} soldados · {aliens} alienígenas":
+        "{soldiers} soldiers · {aliens} aliens",
+    "Unidades de XCOM en el mapa": "XCOM units on the map",
+    "Enemigos presentes": "Enemies present",
+    "Modo táctico: el editor modifica el primer bloque de la partida y conserva intacta la sección desconocida que el juego guarda después. Haz siempre una copia antes de probar cambios en una misión.":
+        "Tactical mode: the editor changes the first block and preserves the "
+        "unknown section the game stores afterwards. Always keep a copy before "
+        "testing changes in a mission.",
+    "Se preservan {size} de datos tácticos no documentados.":
+        "Preserving {size} of undocumented tactical data.",
+    "Los cambios se guardan en el archivo original y se crea una copia de seguridad automática.":
+        "Changes are written to the original file and an automatic backup is created.",
+
+    # Save list / info
+    "Slot {slot} · {kind} · {game}": "Slot {slot} · {kind} · {game}",
+    "Autoguardado": "Autosave",
+    "{size} · {map}": "{size} · {map}",
+    "Geoscape - {date}": "Geoscape - {date}",
+
+    # Tables
+    "Nombre": "Name",
+    "Rango": "Rank",
+    "Clase": "Class",
+    "Estado": "Status",
+    "PV": "HP",
+    "Puntería": "Aim",
+    "Voluntad": "Will",
+    "Bajas": "Kills",
+    "Misiones": "Missions",
+    "Unidad": "Unit",
+    "Bando": "Side",
+    "PV máx.": "Max HP",
+    "País": "Country",
+    "Financiación": "Funding",
+    "Pánico": "Panic",
+    "Satélite": "Satellite",
+    "Objeto": "Item",
+    "Cantidad": "Quantity",
+    "Total histórico": "Lifetime total",
+    "{shown} de {total}": "{shown} of {total}",
+    "{shown} objetos · {count} con existencias":
+        "{shown} items · {count} in stock",
+    "{n} países": "{n} countries",
+    "Objeto #{n}": "Item #{n}",
+
+    # Data tree
+    "ÁRBOL DE DATOS": "DATA TREE",
+    "Doble clic en un valor para editarlo": "Double-click a value to edit it",
+    "Elemento": "Element",
+    "Valor": "Value",
+    "Offset": "Offset",
+    "Bloque {n} · {game}": "Chunk {n} · {game}",
+    "{n} checkpoints": "{n} checkpoints",
+    "Datos tácticos desconocidos (preservados)":
+        "Unknown tactical data (preserved)",
+    "opaco": "opaque",
+    "Array estático": "Static array",
+    "struct": "struct",
+    "Array": "Array",
+    "referencia": "reference",
+    "int": "int",
+    "string": "string",
+    "enum": "enum",
+    "datos binarios": "binary data",
+    "raw": "raw",
+    "{n} props": "{n} props",
+    "props": "props",
+
+    # Dialogs / fields
+    "Editar soldado": "Edit soldier",
+    "Editar unidad": "Edit unit",
+    "Editar objeto": "Edit item",
+    "Editar país": "Edit country",
+    "Editar valor": "Edit value",
+    "Editar dinero": "Edit cash",
+    "Editar científicos": "Edit scientists",
+    "Editar ingenieros": "Edit engineers",
+    "Apodo": "Nickname",
+    "Apellido": "Last name",
+    "XP psiónico": "Psi XP",
+    "Rango psiónico": "Psi rank",
+    "Movilidad": "Mobility",
+    "PV máx. (base)": "Max HP (base)",
+    "PV actuales/máx.": "Current/max HP",
+    "PV restantes": "Remaining HP",
+    "Unidad alienígena": "Alien unit",
+    "En partidas tácticas, los nombres deben conservar la longitud.":
+        "In tactical saves, names must keep their length.",
+    "Activado": "Enabled",
+    "Pánico (0-5)": "Panic (0-5)",
+    "Este valor no se puede editar directamente.":
+        "This value cannot be edited directly.",
+    "Introduce un número entero.": "Enter an integer.",
+    "Introduce un número válido.": "Enter a valid number.",
+    "El valor mínimo es {value}.": "The minimum is {value}.",
+    "El valor máximo es {value}.": "The maximum is {value}.",
+    "El valor debe estar entre {lo} y {hi}.":
+        "The value must be between {lo} and {hi}.",
+    "El pánico debe estar entre 0 y 5.": "Panic must be between 0 and 5.",
+    "Cantidad fuera de rango.": "Quantity out of range.",
+    "El número del enum debe ser entero.": "The enum number must be an integer.",
+    "Introduce un índice de actor válido.": "Enter a valid actor index.",
+    "No se pudo editar": "Could not edit",
+    "No se pudo guardar": "Could not save",
+
+    # Messages / logs
+    "Detectando partidas…": "Detecting saves…",
+    "Iniciando {app} {version}": "Starting {app} {version}",
+    "Documentos: {path}": "Documents: {path}",
+    "Juego detectado: {path}": "Game found: {path}",
+    "No se detectó la instalación del juego; se usarán nombres genéricos.":
+        "Game installation not found; generic names will be used.",
+    "No se encontró ninguna carpeta de partidas. Usa «Elegir carpeta…».":
+        "No save folder found. Use “Choose folder…”.",
+    "No se encontraron carpetas de partidas conocidas.":
+        "No known save folders were found.",
+    "{n} partidas en {path}": "{n} saves in {path}",
+    "Carpeta cargada: {path} ({n} partidas)":
+        "Folder loaded: {path} ({n} saves)",
+    "No se puede cargar {name}: {error}":
+        "Cannot load {name}: {error}",
+    "Cargando {name}…": "Loading {name}…",
+    "{name} · {size} · cargado en {seconds:.2f}s":
+        "{name} · {size} · loaded in {seconds:.2f}s",
+    "Cargada {name}: {game}, {kind}, {actors} actores, {checkpoints} checkpoints.":
+        "Loaded {name}: {game}, {kind}, {actors} actors, {checkpoints} checkpoints.",
+    "Error al cargar {name}": "Error loading {name}",
+    "No se pudo cargar la partida": "Could not load the save",
+    "Cambios sin guardar": "Unsaved changes",
+    "Hay cambios sin guardar. ¿Descartarlos y cargar otra partida?":
+        "There are unsaved changes. Discard them and load another save?",
+    "Cambios sin guardar · pulsa «Guardar cambios» para aplicarlos":
+        "Unsaved changes · press “Save changes” to apply them",
+    "¿Guardar los cambios en {name}?\n\nSe creará una copia de seguridad automática.":
+        "Save changes to {name}?\n\nAn automatic backup will be created.",
+    "Partida táctica: se conservará intacta la sección desconocida del archivo. Prueba el resultado en el juego con una copia.":
+        "Tactical save: the unknown section will be preserved. Test the result "
+        "in the game using a copy.",
+    "Guardado: {path}": "Saved: {path}",
+    "Copia de seguridad: {path}": "Backup: {path}",
+    "Cambios guardados correctamente": "Changes saved successfully",
+    "La partida se guardó correctamente.\n\nSe creó una copia de seguridad en la carpeta backups.":
+        "The save was written successfully.\n\nA backup was created in the "
+        "backups folder.",
+    "Error al guardar: {error}": "Error while saving: {error}",
+    "¿Descartar todos los cambios?": "Discard all changes?",
+    "Recargar": "Reload",
+    "Hay cambios sin guardar. ¿Recargar desde el disco?":
+        "There are unsaved changes. Reload from disk?",
+    "No se pudo abrir la carpeta": "Could not open the folder",
+    "Salir": "Quit",
+    "Hay cambios sin guardar. ¿Salir sin guardar?":
+        "There are unsaved changes. Quit without saving?",
+    "No se pudo cargar la partida": "Could not load the save",
+
+    # About
+    "Editor de partidas para XCOM: Enemy Unknown / Enemy Within.\nBasado en la librería xcomsave de tracktwo (GPL-2.0).\n\nSoporta partidas de geoscape y tácticas (en misión).\nLos datos del juego se leen de la instalación local; no se incluyen.":
+        "Save editor for XCOM: Enemy Unknown / Enemy Within.\nBased on "
+        "tracktwo's xcomsave library (GPL-2.0).\n\nSupports geoscape and "
+        "tactical (mid-mission) saves.\nGame data is read from the local "
+        "installation; it is not bundled.",
+
+    # Paths / errors
+    "no parece una partida XCOM": "does not look like an XCOM save",
+    "archivo demasiado pequeño": "file is too small",
+    "No hay una partida seleccionada.": "No save is selected.",
+    "No hay cambios que guardar.": "There are no changes to save.",
+    "Esta partida no tiene dinero editable.": "This save has no editable cash.",
+    "No se encontró el dinero de la base.": "Base cash was not found.",
+    "No se encontraron los científicos.": "Scientists were not found.",
+    "No se encontraron los ingenieros.": "Engineers were not found.",
+    "En una partida táctica los textos deben conservar la misma longitud para no romper la sección de datos que conservamos.":
+        "In a tactical save, strings must keep the same length so the preserved "
+        "data section is not broken.",
+    "En una partida táctica los nombres deben conservar la longitud.":
+        "In a tactical save, names must keep their length.",
+    "No se puede reconstruir una partida táctica con cambios de tamaño; usa valores del mismo tamaño.":
+        "A tactical save cannot be rebuilt with size-changing edits; use "
+        "same-size values.",
+}

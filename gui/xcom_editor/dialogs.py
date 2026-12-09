@@ -5,9 +5,9 @@ import tkinter as tk
 from tkinter import ttk
 from typing import Callable, Optional
 
-from . import saver
+from . import i18n, saver
 from .model import Property, SaveFile, XString
-from .sections import CountryRow, ItemRow, SoldierRow, UnitRow, STAT_LABELS
+from .sections import CountryRow, ItemRow, SoldierRow, UnitRow
 from .theme import (
     ACCENT, AMBER, BG, BORDER, DANGER, FG, MUTED, SURFACE, SURFACE_2,
     SURFACE_3, font,
@@ -17,6 +17,10 @@ __all__ = [
     "ValueDialog", "SoldierDialog", "ItemDialog", "CountryDialog",
     "PropertyDialog",
 ]
+
+
+def T(text: str, **kwargs) -> str:
+    return i18n.tr(text, **kwargs)
 
 
 def center(win: tk.Toplevel, parent: tk.Misc):
@@ -55,9 +59,9 @@ class BaseDialog(tk.Toplevel):
         self.error = tk.Label(self.footer, text="", bg=BG, fg=DANGER, font=font(9),
                               anchor="w", justify="left", wraplength=480)
         self.error.pack(side="left", fill="x", expand=True)
-        ttk.Button(self.footer, text="Cancelar", style="TButton",
+        ttk.Button(self.footer, text=T("Cancelar"), style="TButton",
                    command=self.cancel).pack(side="right", padx=(8, 0))
-        ttk.Button(self.footer, text="Aplicar", style="Accent.TButton",
+        ttk.Button(self.footer, text=T("Aplicar"), style="Accent.TButton",
                    command=self.ok).pack(side="right")
 
         self.bind("<Escape>", lambda e: self.cancel())
@@ -111,7 +115,7 @@ class ValueDialog(BaseDialog):
         grid.columnconfigure(1, weight=1)
         if kind == "bool":
             self.var = tk.BooleanVar(value=bool(value))
-            w = ttk.Checkbutton(grid, variable=self.var, text="Activado")
+            w = ttk.Checkbutton(grid, variable=self.var, text=T("Activado"))
         else:
             w = ttk.Entry(grid, textvariable=self.var, width=32)
         self.field(grid, 0, label, w)
@@ -123,17 +127,17 @@ class ValueDialog(BaseDialog):
             try:
                 value = int(raw, 10)
             except ValueError:
-                raise ValueError("Introduce un número entero.")
+                raise ValueError(T("Introduce un número entero."))
             if self.minimum is not None and value < self.minimum:
-                raise ValueError(f"El valor mínimo es {self.minimum}.")
+                raise ValueError(T("El valor mínimo es {value}.", value=self.minimum))
             if self.maximum is not None and value > self.maximum:
-                raise ValueError(f"El valor máximo es {self.maximum}.")
+                raise ValueError(T("El valor máximo es {value}.", value=self.maximum))
             return value
         if self.kind == "float":
             try:
                 return float(raw.replace(",", "."))
             except ValueError:
-                raise ValueError("Introduce un número válido.")
+                raise ValueError(T("Introduce un número válido."))
         if self.kind == "bool":
             return bool(self.var.get())
         return raw
@@ -166,10 +170,11 @@ class ValueDialog(BaseDialog):
 class SoldierDialog(BaseDialog):
     def __init__(self, parent, save: SaveFile, row, loc, on_saved: Callable):
         tactical = isinstance(row, UnitRow)
-        title = "Editar unidad" if tactical else "Editar soldado"
+        title = T("Editar unidad") if tactical else T("Editar soldado")
         subtitle = row.name if tactical else row.full_name
         if tactical and not row.is_alien:
-            subtitle += "\nEn partidas tácticas, los nombres deben conservar la longitud."
+            subtitle += "\n" + T(
+                "En partidas tácticas, los nombres deben conservar la longitud.")
         super().__init__(parent, title, subtitle)
         self.save = save
         self.row = row
@@ -186,24 +191,24 @@ class SoldierDialog(BaseDialog):
         editable_identity = not (tactical and row.is_alien)
         r = 0
         if editable_identity:
-            self._entry(grid, r, 0, "Nombre", "first", soldier.first)
-            self._entry(grid, r, 2, "Apellido", "last", soldier.last)
+            self._entry(grid, r, 0, T("Nombre"), "first", soldier.first)
+            self._entry(grid, r, 2, T("Apellido"), "last", soldier.last)
             r += 1
-            self._entry(grid, r, 0, "Apodo", "nick", soldier.nickname)
+            self._entry(grid, r, 0, T("Apodo"), "nick", soldier.nickname)
             self._rank_choices = [loc.rank(i) for i in range(8)]
             self._rank_codes = list(range(8))
-            self._combo(grid, r, 2, "Rango", "rank", soldier.rank,
+            self._combo(grid, r, 2, T("Rango"), "rank", soldier.rank,
                         self._rank_choices)
             r += 1
             self._int(grid, r, 0, "XP", "xp", soldier.xp, 0, 10_000_000)
-            self._int(grid, r, 2, "Bajas", "kills", soldier.kills, 0, 1_000_000)
+            self._int(grid, r, 2, T("Bajas"), "kills", soldier.kills, 0, 1_000_000)
             r += 1
             if not tactical:
-                self._int(grid, r, 0, "Misiones", "missions", soldier.missions, 0, 1_000_000)
-                self._int(grid, r, 2, "XP psiónico", "psi_xp", soldier.psi_xp, 0, 10_000_000)
+                self._int(grid, r, 0, T("Misiones"), "missions", soldier.missions, 0, 1_000_000)
+                self._int(grid, r, 2, T("XP psiónico"), "psi_xp", soldier.psi_xp, 0, 10_000_000)
                 r += 1
         else:
-            tk.Label(grid, text="Unidad alienígena", bg=BG, fg=AMBER,
+            tk.Label(grid, text=T("Unidad alienígena"), bg=BG, fg=AMBER,
                      font=font(10, "bold")).grid(row=0, column=0, columnspan=4,
                                                  sticky="w", pady=(0, 8))
             r = 1
@@ -215,24 +220,24 @@ class SoldierDialog(BaseDialog):
         stats.columnconfigure(3, weight=1)
         sr = 0
         if not tactical:
-            self._stat(stats, sr, 0, "PV", "hp", row, 0)
-            self._stat(stats, sr, 2, "Puntería", "aim", row, 1)
+            self._stat(stats, sr, 0, T("PV"), "hp", row, 0)
+            self._stat(stats, sr, 2, T("Puntería"), "aim", row, 1)
             sr += 1
-            self._stat(stats, sr, 0, "Voluntad", "will", row, 7)
+            self._stat(stats, sr, 0, T("Voluntad"), "will", row, 7)
             if len(row.stats_props) > 3:
-                self._stat(stats, sr, 2, "Movilidad", "mobility", row, 3)
+                self._stat(stats, sr, 2, T("Movilidad"), "mobility", row, 3)
             sr += 1
             if row.psi_rank_prop is not None:
-                self._int(stats, sr, 0, "Rango psiónico", "psi_rank", row.psi_rank, 0, 10)
+                self._int(stats, sr, 0, T("Rango psiónico"), "psi_rank", row.psi_rank, 0, 10)
                 sr += 1
         else:
-            self._stat(stats, sr, 0, "PV máx. (base)", "hp", row, 0)
-            self._stat(stats, sr, 2, "Puntería", "aim", row, 1)
+            self._stat(stats, sr, 0, T("PV máx. (base)"), "hp", row, 0)
+            self._stat(stats, sr, 2, T("Puntería"), "aim", row, 1)
             sr += 1
-            self._stat(stats, sr, 0, "Voluntad", "will", row, 7)
-            self._stat(stats, sr, 2, "PV actuales/máx.", "cur_hp", row, 0, current=True)
+            self._stat(stats, sr, 0, T("Voluntad"), "will", row, 7)
+            self._stat(stats, sr, 2, T("PV actuales/máx."), "cur_hp", row, 0, current=True)
             sr += 1
-            self._int(stats, sr, 0, "PV restantes", "low_hp",
+            self._int(stats, sr, 0, T("PV restantes"), "low_hp",
                       row.low_hp_prop.value if row.low_hp_prop is not None else 0,
                       0, 100000)
             sr += 1
@@ -349,15 +354,16 @@ class SoldierDialog(BaseDialog):
         try:
             value = int(var.get(), 10)
         except ValueError:
-            raise ValueError("Introduce un número entero.")
+            raise ValueError(T("Introduce un número entero."))
         if value < lo or value > hi:
-            raise ValueError(f"El valor debe estar entre {lo} y {hi}.")
+            raise ValueError(T("El valor debe estar entre {lo} y {hi}.",
+                               lo=lo, hi=hi))
         return value
 
 
 class ItemDialog(BaseDialog):
     def __init__(self, parent, save: SaveFile, row: ItemRow, on_saved: Callable):
-        super().__init__(parent, "Editar objeto", row.name)
+        super().__init__(parent, T("Editar objeto"), row.name)
         self.save = save
         self.row = row
         self.on_saved = on_saved
@@ -367,10 +373,10 @@ class ItemDialog(BaseDialog):
         self.var = tk.StringVar(value=str(row.count))
         ttk.Entry(grid, textvariable=self.var, width=18).grid(
             row=0, column=1, sticky="w")
-        tk.Label(grid, text="Cantidad", bg=BG, fg=MUTED, font=font(9),
+        tk.Label(grid, text=T("Cantidad"), bg=BG, fg=MUTED, font=font(9),
                  anchor="w").grid(row=0, column=0, padx=(0, 12))
         if row.archive_count is not None:
-            tk.Label(grid, text=f"Total histórico: {row.archive_count}",
+            tk.Label(grid, text=T("Total histórico") + f": {row.archive_count}",
                      bg=BG, fg=MUTED, font=font(9)).grid(
                 row=1, column=0, columnspan=2, sticky="w", pady=(8, 0))
 
@@ -378,9 +384,9 @@ class ItemDialog(BaseDialog):
         try:
             value = int(self.var.get(), 10)
         except ValueError:
-            raise ValueError("Introduce un número entero.")
+            raise ValueError(T("Introduce un número entero."))
         if value < 0 or value > 1_000_000:
-            raise ValueError("Cantidad fuera de rango.")
+            raise ValueError(T("Cantidad fuera de rango."))
         saver.set_number_element(self.save, self.row.element, value)
         self.on_saved()
         return True
@@ -388,7 +394,7 @@ class ItemDialog(BaseDialog):
 
 class CountryDialog(BaseDialog):
     def __init__(self, parent, save: SaveFile, row: CountryRow, on_saved: Callable):
-        super().__init__(parent, "Editar país", row.name)
+        super().__init__(parent, T("Editar país"), row.name)
         self.save = save
         self.row = row
         self.on_saved = on_saved
@@ -398,15 +404,15 @@ class CountryDialog(BaseDialog):
         self.funding = tk.StringVar(value=str(row.funding))
         self.panic = tk.StringVar(value=str(row.panic))
         self.satellite = tk.BooleanVar(value=row.satellite)
-        tk.Label(grid, text="Financiación", bg=BG, fg=MUTED, font=font(9)).grid(
+        tk.Label(grid, text=T("Financiación"), bg=BG, fg=MUTED, font=font(9)).grid(
             row=0, column=0, sticky="w", pady=4, padx=(0, 12))
         ttk.Entry(grid, textvariable=self.funding, width=16).grid(
             row=0, column=1, sticky="w", pady=4)
-        tk.Label(grid, text="Pánico (0-5)", bg=BG, fg=MUTED, font=font(9)).grid(
+        tk.Label(grid, text=T("Pánico (0-5)"), bg=BG, fg=MUTED, font=font(9)).grid(
             row=1, column=0, sticky="w", pady=4, padx=(0, 12))
         ttk.Entry(grid, textvariable=self.panic, width=16).grid(
             row=1, column=1, sticky="w", pady=4)
-        ttk.Checkbutton(grid, text="Satélite", variable=self.satellite).grid(
+        ttk.Checkbutton(grid, text=T("Satélite"), variable=self.satellite).grid(
             row=2, column=0, columnspan=2, sticky="w", pady=(8, 0))
 
     def apply(self):
@@ -414,9 +420,9 @@ class CountryDialog(BaseDialog):
             funding = int(self.funding.get(), 10)
             panic = int(self.panic.get(), 10)
         except ValueError:
-            raise ValueError("Introduce números enteros.")
+            raise ValueError(T("Introduce un número entero."))
         if panic < 0 or panic > 5:
-            raise ValueError("El pánico debe estar entre 0 y 5.")
+            raise ValueError(T("El pánico debe estar entre 0 y 5."))
         if self.row.funding_prop is not None:
             saver.set_int(self.save, self.row.funding_prop, funding)
         if self.row.panic_prop is not None:
@@ -440,7 +446,7 @@ class PropertyDialog(BaseDialog):
         label = prop.name
         if array_element is not None:
             label = f"{prop.name} [{getattr(array_element, 'index', '')}]"
-        super().__init__(parent, "Editar valor", label)
+        super().__init__(parent, T("Editar valor"), label)
         grid = tk.Frame(self.body, bg=BG)
         grid.pack(fill="x")
         grid.columnconfigure(1, weight=1)
@@ -458,7 +464,7 @@ class PropertyDialog(BaseDialog):
         elif kind == "BoolProperty":
             self.kind = "bool"
             self.var = tk.BooleanVar(value=bool(prop.value))
-            w = ttk.Checkbutton(grid, variable=self.var, text="Activado")
+            w = ttk.Checkbutton(grid, variable=self.var, text=T("Activado"))
         elif kind == "StrProperty":
             self.kind = "string"
             self.var = tk.StringVar(value=prop.value.text if prop.value else "")
@@ -490,7 +496,7 @@ class PropertyDialog(BaseDialog):
             w = ttk.Entry(grid, textvariable=self.var, width=24)
         else:
             self.kind = "readonly"
-            w = tk.Label(grid, text="Este valor no se puede editar directamente.",
+            w = tk.Label(grid, text=T("Este valor no se puede editar directamente."),
                          bg=BG, fg=MUTED, font=font(9))
         self.field(grid, 0, label, w)
 
@@ -501,7 +507,7 @@ class PropertyDialog(BaseDialog):
             try:
                 value = int(self.var.get(), 10)
             except ValueError:
-                raise ValueError("Introduce un número entero.")
+                raise ValueError(T("Introduce un número entero."))
             if self.element is not None:
                 if self.prop.array_kind == "objects":
                     saver.set_object_element(self.save, self.element, value)
@@ -515,7 +521,7 @@ class PropertyDialog(BaseDialog):
             try:
                 value = float(self.var.get().replace(",", "."))
             except ValueError:
-                raise ValueError("Introduce un número válido.")
+                raise ValueError(T("Introduce un número válido."))
             saver.set_float(self.save, self.prop, value)
         elif self.kind == "bool":
             saver.set_bool(self.save, self.prop, bool(self.var.get()))
@@ -527,12 +533,12 @@ class PropertyDialog(BaseDialog):
             try:
                 saver.set_object(self.save, self.prop, int(self.var.get(), 10))
             except ValueError:
-                raise ValueError("Introduce un índice de actor válido.")
+                raise ValueError(T("Introduce un índice de actor válido."))
         elif self.kind == "enum":
             try:
                 number = int(self.number_var.get(), 10)
             except ValueError:
-                raise ValueError("El número del enum debe ser entero.")
+                raise ValueError(T("El número del enum debe ser entero."))
             saver.set_enum_number(self.save, self.prop, number)
         self.on_saved()
         return True

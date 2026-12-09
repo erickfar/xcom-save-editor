@@ -84,6 +84,24 @@ El resultado se copia a `gui/native/xcom_lzo.dll`. `lzo.py` lo busca en:
 3. `_MEIPASS/native` en PyInstaller,
 4. `gui/native/` en el repositorio.
 
+## Idiomas
+
+La interfaz usa `gui/xcom_editor/i18n.py`. Las cadenas en español son las claves
+y el diccionario `EN` contiene su traducción. El selector de la cabecera cambia
+el idioma en caliente, reconstruye la ventana y guarda la preferencia en
+`%LOCALAPPDATA%\XCOM Save Editor\settings.json`.
+
+Para forzar un idioma en pruebas:
+
+```bash
+set XCOM_EDITOR_LANG=en
+python gui/run_editor.py
+```
+
+Los nombres de rangos, clases, países y objetos se leen de la instalación del
+juego en el idioma de la interfaz (`INT` para inglés); si no existe, se usan
+resúmenes genéricos.
+
 ## Añadir un campo a una vista
 
 1. Localiza la clase del checkpoint en `sections.py` (`XGStrategySoldier`,

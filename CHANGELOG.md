@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.0 — 2026-12-08
+
+### Añadido
+
+- Interfaz en inglés, con selector de idioma en la cabecera y preferencia
+  guardada entre ejecuciones.
+- Nombres de rangos, clases y países de respaldo en inglés cuando el juego no
+  está disponible.
+- La localización del juego se elige según el idioma de la interfaz (`INT` para
+  inglés, idioma de la partida para español).
+
+### Cambiado
+
+- El proyecto se consolida en una sola carpeta (`XCOM Save Editor`).
+- Se retiraron artefactos de desarrollo y carpetas duplicadas.
+
 ## 0.1.0 — 2026-12-08
 
 Primera versión funcional del fork con GUI.

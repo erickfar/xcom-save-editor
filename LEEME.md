@@ -3,7 +3,7 @@
 Todo lo necesario para usar, compilar y publicar el editor está aquí.
 
 ```
-XCOM-Save-Editor\
+XCOM Save Editor\
 ├── gui\                       aplicación Python + recursos
 │   ├── run_editor.py          lanzador
 │   ├── assets\                icono (PNG/ICO)

@@ -11,11 +11,17 @@ import re
 import sys
 from typing import Dict, Optional
 
+from . import i18n
+
 __all__ = ["find_game_dir", "Localization", "RANK_FALLBACK", "CLASS_FALLBACK"]
 
 RANK_FALLBACK = {
     0: "Recluta", 1: "Soldado", 2: "Cabo", 3: "Sargento",
     4: "Teniente", 5: "Capitán", 6: "Comandante", 7: "Coronel",
+}
+RANK_FALLBACK_EN = {
+    0: "Rookie", 1: "Squaddie", 2: "Corporal", 3: "Sergeant",
+    4: "Lieutenant", 5: "Captain", 6: "Major", 7: "Colonel",
 }
 
 CLASS_FALLBACK = {
@@ -25,6 +31,14 @@ CLASS_FALLBACK = {
     "eSC_Support": "Apoyo",
     "eSC_Sniper": "Francotirador",
     "eSC_Psi": "Psiónico",
+}
+CLASS_FALLBACK_EN = {
+    "eSC_None": "No class",
+    "eSC_Assault": "Assault",
+    "eSC_HeavyWeapons": "Heavy",
+    "eSC_Support": "Support",
+    "eSC_Sniper": "Sniper",
+    "eSC_Psi": "Psi",
 }
 
 _COUNTRY_FALLBACK = {
@@ -40,6 +54,21 @@ _COUNTRY_FALLBACK = {
     "eCountry_Israel": "Israel", "eCountry_Egypt": "Egipto",
     "eCountry_Brazil": "Brasil", "eCountry_Argentina": "Argentina",
     "eCountry_Mexico": "México", "eCountry_SouthAfrica": "Sudáfrica",
+    "eCountry_Nigeria": "Nigeria",
+}
+_COUNTRY_FALLBACK_EN = {
+    "eCountry_USA": "United States", "eCountry_Russia": "Russia",
+    "eCountry_China": "China", "eCountry_UK": "United Kingdom",
+    "eCountry_Germany": "Germany", "eCountry_France": "France",
+    "eCountry_Japan": "Japan", "eCountry_India": "India",
+    "eCountry_Australia": "Australia", "eCountry_Italy": "Italy",
+    "eCountry_Sweden": "Sweden", "eCountry_SouthKorea": "South Korea",
+    "eCountry_Turkey": "Turkey", "eCountry_Indonesia": "Indonesia",
+    "eCountry_Spain": "Spain", "eCountry_Pakistan": "Pakistan",
+    "eCountry_Canada": "Canada", "eCountry_Iran": "Iran",
+    "eCountry_Israel": "Israel", "eCountry_Egypt": "Egypt",
+    "eCountry_Brazil": "Brazil", "eCountry_Argentina": "Argentina",
+    "eCountry_Mexico": "Mexico", "eCountry_SouthAfrica": "South Africa",
     "eCountry_Nigeria": "Nigeria",
 }
 
@@ -159,8 +188,10 @@ def _parse_strings(text: str) -> Dict[str, str]:
 class Localization:
     """Names from the installed game, with sensible Spanish fallbacks."""
 
-    def __init__(self, language: str = "ESN", game_dir: Optional[str] = None):
+    def __init__(self, language: str = "ESN", game_dir: Optional[str] = None,
+                 ui_language: Optional[str] = None):
         self.language = (language or "ESN").upper()
+        self.ui_language = (ui_language or i18n.LANG).lower()
         self.game_dir = game_dir or find_game_dir()
         self.items: Dict[str, str] = {}
         self.ranks: Dict[int, str] = {}
@@ -179,7 +210,9 @@ class Localization:
         if not os.path.isdir(loc_root):
             return
         lang = self.language
+        preferred = "INT" if self.ui_language == "en" else lang
         candidates = [
+            (preferred, ["XComGame.int", "XComGame.esn"]),
             (lang, ["XComGame.int", "XComGame.esn"]),
             ("INT", ["XComGame.int"]),
         ]
@@ -223,18 +256,25 @@ class Localization:
                     self.countries[m.group(1)] = value
 
     # ------------------------------------------------------------------ lookup
+    @property
+    def _en(self) -> bool:
+        return self.ui_language == "en"
+
     def rank(self, value: int) -> str:
-        return self.ranks.get(int(value), RANK_FALLBACK.get(int(value), f"Rango {value}"))
+        fallback = RANK_FALLBACK_EN if self._en else RANK_FALLBACK
+        return self.ranks.get(int(value), fallback.get(int(value), f"Rank {value}"))
 
     def class_name(self, enum_name: str) -> str:
         if not enum_name:
             return ""
-        return self.classes.get(enum_name, CLASS_FALLBACK.get(enum_name, enum_name))
+        fallback = CLASS_FALLBACK_EN if self._en else CLASS_FALLBACK
+        return self.classes.get(enum_name, fallback.get(enum_name, enum_name))
 
     def country(self, enum_name: str) -> str:
         if not enum_name:
             return ""
-        return self.countries.get(enum_name, _COUNTRY_FALLBACK.get(enum_name, enum_name))
+        fallback = _COUNTRY_FALLBACK_EN if self._en else _COUNTRY_FALLBACK
+        return self.countries.get(enum_name, fallback.get(enum_name, enum_name))
 
     def item(self, enum_name: str) -> str:
         if not enum_name:
