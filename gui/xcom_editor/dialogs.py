@@ -6,6 +6,7 @@ from tkinter import ttk
 from typing import Callable, Optional
 
 from . import i18n, saver
+from .equipment import EQUIP_NONE, ItemCatalog, read_inventory
 from .model import Property, SaveFile, XString
 from .sections import CountryRow, ItemRow, SoldierRow, UnitRow
 from .theme import (
@@ -214,13 +215,23 @@ class SoldierDialog(BaseDialog):
             r = 1
 
         tk.Frame(self.body, bg=BORDER, height=1).pack(fill="x", pady=10)
+        tk.Label(self.body, text=T("Estadísticas"), bg=BG, fg=ACCENT,
+                 font=font(10, "bold"), anchor="w").pack(fill="x")
+        tk.Label(
+            self.body,
+            text=T("PV base es la salud sin armadura. PV efectivos es la salud "
+                   "con la armadura equipada. El mínimo registrado lo usa el "
+                   "juego para calcular heridas, no es la vida actual."),
+            bg=BG, fg=MUTED, font=font(8), anchor="w", justify="left",
+            wraplength=520,
+        ).pack(fill="x", pady=(2, 6))
         stats = tk.Frame(self.body, bg=BG)
         stats.pack(fill="x")
         stats.columnconfigure(1, weight=1)
         stats.columnconfigure(3, weight=1)
         sr = 0
         if not tactical:
-            self._stat(stats, sr, 0, T("PV"), "hp", row, 0)
+            self._stat(stats, sr, 0, T("PV base (sin armadura)"), "hp", row, 0)
             self._stat(stats, sr, 2, T("Puntería"), "aim", row, 1)
             sr += 1
             self._stat(stats, sr, 0, T("Voluntad"), "will", row, 7)
@@ -231,18 +242,148 @@ class SoldierDialog(BaseDialog):
                 self._int(stats, sr, 0, T("Rango psiónico"), "psi_rank", row.psi_rank, 0, 10)
                 sr += 1
         else:
-            self._stat(stats, sr, 0, T("PV máx. (base)"), "hp", row, 0)
+            self._stat(stats, sr, 0, T("PV base (sin armadura)"), "hp", row, 0)
             self._stat(stats, sr, 2, T("Puntería"), "aim", row, 1)
             sr += 1
             self._stat(stats, sr, 0, T("Voluntad"), "will", row, 7)
-            self._stat(stats, sr, 2, T("PV actuales/máx."), "cur_hp", row, 0, current=True)
+            self._stat(stats, sr, 2, T("PV efectivos (con armadura)"), "cur_hp", row, 0, current=True)
             sr += 1
-            self._int(stats, sr, 0, T("PV restantes"), "low_hp",
-                      row.low_hp_prop.value if row.low_hp_prop is not None else 0,
-                      0, 100000)
-            sr += 1
+            if row.low_hp_prop is not None:
+                self._readonly_stat(stats, sr, 0, T("PV mínimo registrado"),
+                                    row.low_hp_prop.value)
+                sr += 1
 
+        self.catalog = None
+        self.inventory = None
+        self.equip_combos = {"large": [], "small": []}
+        if not tactical:
+            self.catalog = ItemCatalog(loc)
+            self.inventory = read_inventory(row.checkpoint, None)
+            self._build_equipment()
+        else:
+            tk.Frame(self.body, bg=BORDER, height=1).pack(fill="x", pady=10)
+            tk.Label(
+                self.body,
+                text=T("En una partida táctica el equipo real está en los actores "
+                       "de arma de la misión. Aquí puedes editar estadísticas, "
+                       "pero no el equipo táctico."),
+                bg=BG, fg=MUTED, font=font(8), anchor="w", justify="left",
+                wraplength=520,
+            ).pack(fill="x")
         self.after(40, self._first_focus)
+
+    def _build_equipment(self):
+        tk.Frame(self.body, bg=BORDER, height=1).pack(fill="x", pady=10)
+        tk.Label(self.body, text=T("Equipo"), bg=BG, fg=ACCENT,
+                 font=font(10, "bold"), anchor="w").pack(fill="x")
+        tk.Label(
+            self.body,
+            text=T("Armadura, pistola, armas y objetos. Los objetos deben existir "
+                   "en la partida; el editor no comprueba el inventario de la base."),
+            bg=BG, fg=MUTED, font=font(8), anchor="w", justify="left",
+            wraplength=520,
+        ).pack(fill="x", pady=(2, 8))
+
+        top = tk.Frame(self.body, bg=BG)
+        top.pack(fill="x")
+        top.columnconfigure(1, weight=1)
+        top.columnconfigure(3, weight=1)
+        self.equip_combos["armor"] = self._equip_combo(
+            top, 0, 0, T("Armadura"), self.catalog.armors,
+            self.inventory.armor_id,
+        )
+        self.equip_combos["pistol"] = self._equip_combo(
+            top, 0, 2, T("Pistola"), self.catalog.pistols,
+            self.inventory.pistol_id,
+        )
+
+        for key, title, prop_list, ids, count_prop, count, choices in (
+            ("large", T("Ranuras grandes"), self.inventory.large_props,
+             self.inventory.large_ids, self.inventory.num_large_prop,
+             self.inventory.large_count, self.catalog.weapons),
+            ("small", T("Ranuras pequeñas"), self.inventory.small_props,
+             self.inventory.small_ids, self.inventory.num_small_prop,
+             self.inventory.small_count, self.catalog.small_items),
+        ):
+            frame = tk.Frame(self.body, bg=BG)
+            frame.pack(fill="x", pady=(8, 0))
+            head = tk.Frame(frame, bg=BG)
+            head.pack(fill="x")
+            tk.Label(head, text=title, bg=BG, fg=ACCENT, font=font(9, "bold"),
+                     anchor="w").pack(side="left")
+            var = tk.StringVar(value=str(max(0, min(16, count))))
+            spin = ttk.Spinbox(head, from_=0, to=16, width=4,
+                               textvariable=var,
+                               command=lambda k=key: self._rebuild_equipment_slots(k))
+            spin.pack(side="right", padx=(6, 0))
+            spin.bind("<FocusOut>", lambda e, k=key: self._rebuild_equipment_slots(k))
+            spin.bind("<Return>", lambda e, k=key: self._rebuild_equipment_slots(k))
+            tk.Label(head, text=T("Ranuras"), bg=BG, fg=MUTED,
+                     font=font(8)).pack(side="right")
+            self.equip_combos[f"{key}_count"] = var
+            slots = tk.Frame(frame, bg=BG)
+            slots.pack(fill="x", pady=(4, 0))
+            self.equip_combos[f"{key}_frame"] = slots
+            self.equip_combos[f"{key}_props"] = prop_list
+            self.equip_combos[f"{key}_ids"] = ids
+            self.equip_combos[f"{key}_choices"] = choices
+            self._rebuild_equipment_slots(key)
+
+    def _equip_combo(self, parent, row, col, label, items, current):
+        tk.Label(parent, text=label, bg=BG, fg=MUTED, font=font(9),
+                 anchor="w").grid(row=row, column=col, sticky="w", pady=3,
+                                  padx=(0, 8))
+        values = self.catalog.choices(items)
+        current_text = self.catalog.choice_for(current, items)
+        if current_text not in values:
+            values.append(current_text)
+        var = tk.StringVar(value=current_text)
+        combo = ttk.Combobox(parent, textvariable=var, values=values,
+                             state="readonly", width=26)
+        combo.grid(row=row, column=col + 1, sticky="ew", pady=3, padx=(0, 14))
+        return var
+
+    def _rebuild_equipment_slots(self, key: str):
+        frame = self.equip_combos.get(f"{key}_frame")
+        if frame is None:
+            return
+        # Preserve current selections while rebuilding.
+        old = []
+        for var in self.equip_combos.get(key, []):
+            old.append(var.get())
+        for child in frame.winfo_children():
+            child.destroy()
+        self.equip_combos[key] = []
+        try:
+            count = max(0, min(16, int(self.equip_combos[f"{key}_count"].get())))
+        except ValueError:
+            count = 0
+        shown = max(4, count)
+        props = self.equip_combos[f"{key}_props"]
+        ids = self.equip_combos[f"{key}_ids"]
+        choices = self.equip_combos[f"{key}_choices"]
+        frame.columnconfigure(1, weight=1)
+        frame.columnconfigure(3, weight=1)
+        for index in range(shown):
+            current = ids[index] if index < len(ids) else EQUIP_NONE
+            if index < len(old) and old[index]:
+                current_text = old[index]
+            else:
+                current_text = self.catalog.choice_for(current, choices)
+            values = self.catalog.choices(choices)
+            if current_text not in values:
+                values.append(current_text)
+            row = index // 2
+            col = 0 if index % 2 == 0 else 2
+            prefix = T("Arma {n}", n=index + 1) if key == "large" else T("Objeto {n}", n=index + 1)
+            tk.Label(frame, text=prefix, bg=BG, fg=MUTED, font=font(8),
+                     anchor="w").grid(row=row, column=col, sticky="w", pady=2,
+                                      padx=(0, 4))
+            var = tk.StringVar(value=current_text)
+            combo = ttk.Combobox(frame, textvariable=var, values=values,
+                                 state="readonly", width=23)
+            combo.grid(row=row, column=col + 1, sticky="ew", pady=2, padx=(0, 12))
+            self.equip_combos[key].append(var)
 
     def _first_focus(self):
         for child in self.body.winfo_children():
@@ -278,6 +419,14 @@ class SoldierDialog(BaseDialog):
                           state="readonly", width=20)
         cb.grid(row=row, column=col + 1, sticky="ew", pady=4, padx=(0, 14))
         self.vars[key] = var
+
+    def _readonly_stat(self, parent, row, col, label, value):
+        tk.Label(parent, text=label, bg=BG, fg=MUTED, font=font(9),
+                 anchor="w").grid(row=row, column=col, sticky="w", pady=4,
+                                  padx=(0, 8))
+        tk.Label(parent, text=str(value), bg=SURFACE_2, fg=MUTED,
+                 font=font(9), anchor="w", padx=6).grid(
+            row=row, column=col + 1, sticky="ew", pady=4, padx=(0, 14))
 
     def _stat(self, parent, row, col, label, key, rowdata, index, current=False):
         props = rowdata.current_props if current else rowdata.stats_props
@@ -344,9 +493,35 @@ class SoldierDialog(BaseDialog):
                     if index < len(row.current_props):
                         saver.set_int(save, row.current_props[index],
                                       self._parse(var, lo, hi))
-            if "low_hp" in self.vars and row.low_hp_prop is not None:
-                var, lo, hi = self.vars["low_hp"]
-                saver.set_int(save, row.low_hp_prop, self._parse(var, lo, hi))
+        if self.catalog is not None and self.inventory is not None:
+            inv = self.inventory
+            if inv.armor_prop is not None:
+                saver.set_int(save, inv.armor_prop,
+                              self.catalog.id_from_choice(
+                                  self.equip_combos["armor"].get(),
+                                  self.catalog.armors))
+            if inv.pistol_prop is not None:
+                saver.set_int(save, inv.pistol_prop,
+                              self.catalog.id_from_choice(
+                                  self.equip_combos["pistol"].get(),
+                                  self.catalog.pistols))
+            for key, count_prop, props in (
+                ("large", inv.num_large_prop, inv.large_props),
+                ("small", inv.num_small_prop, inv.small_props),
+            ):
+                try:
+                    count = int(self.equip_combos[f"{key}_count"].get())
+                except ValueError:
+                    raise ValueError(T("Introduce un número entero."))
+                count = max(0, min(len(props), count))
+                if count_prop is not None:
+                    saver.set_int(save, count_prop, count)
+                choices = self.equip_combos[f"{key}_choices"]
+                for index, var in enumerate(self.equip_combos.get(key, [])):
+                    if index >= len(props):
+                        break
+                    saver.set_int(save, props[index],
+                                  self.catalog.id_from_choice(var.get(), choices))
         self.on_saved()
         return True
 

@@ -28,8 +28,11 @@ para usarse sin editar JSON a mano.
 
 - **Detección automática** de la carpeta de partidas, incluida la redirección de
   Documentos a otra unidad (OneDrive, `D:\...`, etc.).
-- Lista de partidas con ranura, tipo (geoscape/táctica), fecha, descripción,
-  ironman y autoguardado.
+- Lista de partidas con ranura, tipo (geoscape/táctica), fecha de modificación,
+  descripción, ironman y autoguardado. Las columnas se ordenan con un clic y por
+  defecto se muestran de la más reciente a la más antigua.
+- Edición de equipo de los soldados de geoscape: armadura, pistola, armas
+  grandes y objetos pequeños, con nombres leídos de la instalación del juego.
 - **Resumen** con dinero, científicos, ingenieros, soldados, satélites y pánico.
 - **Soldados**: nombre, apodo, rango, clase, estado, PV, puntería, voluntad, XP,
   bajas y misiones.
@@ -38,8 +41,8 @@ para usarse sin editar JSON a mano.
 - **Objetos**: inventario con nombres leídos de la instalación del juego y
   cantidades editables.
 - **Países**: financiación, pánico y satélite.
-- **Árbol de datos**: visor y editor de todas las propiedades de la partida
-  (enteros, flotantes, booleanos, textos, enums, referencias y arrays).
+- **Avanzado**: árbol interno de la partida con buscador, para propiedades que
+  no tienen una vista propia. Incluye ayuda contextual.
 - **Guardado seguro**: copia de seguridad automática, escritura atómica,
   recálculo de CRC y verificación releyendo el archivo antes de sustituirlo.
 - Interfaz oscura en **español e inglés**, con selector de idioma y preferencia

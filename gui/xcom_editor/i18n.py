@@ -97,6 +97,7 @@ EN = {
     "Nº": "No.",
     "Tipo": "Type",
     "Fecha": "Date",
+    "Modificado": "Modified",
     "Descripción": "Description",
     "Selecciona una partida": "Select a save",
     "Sin cambios": "No changes",
@@ -121,6 +122,15 @@ EN = {
     "Objetos": "Items",
     "Países": "Countries",
     "Datos": "Data",
+    "Avanzado": "Advanced",
+    "AVANZADO": "ADVANCED",
+    "BUSCAR": "SEARCH",
+    "Sin resultados": "No results",
+    "Esta pestaña muestra el árbol interno de la partida. Sirve para cambiar propiedades que no tienen una vista propia (investigación, instalaciones, IA, etc.). Para lo habitual usa Resumen, Soldados u Objetos. Doble clic en un valor para editarlo.":
+        "This tab shows the save's internal tree. Use it to change properties "
+        "that do not have a dedicated view (research, facilities, AI, etc.). "
+        "For everyday edits use Summary, Soldiers or Items. Double-click a "
+        "value to edit it.",
     "Registro": "Log",
 
     # Status / save types
@@ -172,6 +182,7 @@ EN = {
 
     # Save list / info
     "Slot {slot} · {kind} · {game}": "Slot {slot} · {kind} · {game}",
+    "Archivo modificado: {date}": "File modified: {date}",
     "Autoguardado": "Autosave",
     "{size} · {map}": "{size} · {map}",
     "Geoscape - {date}": "Geoscape - {date}",
@@ -182,6 +193,16 @@ EN = {
     "Clase": "Class",
     "Estado": "Status",
     "PV": "HP",
+    "PV base": "Base HP",
+    "PV efectivo": "Effective HP",
+    "PV base (sin armadura)": "Base HP (no armor)",
+    "PV efectivos (con armadura)": "Effective HP (with armor)",
+    "PV mínimo registrado": "Lowest recorded HP",
+    "Estadísticas": "Stats",
+    "PV base es la salud sin armadura. PV efectivos es la salud con la armadura equipada. El mínimo registrado lo usa el juego para calcular heridas, no es la vida actual.":
+        "Base HP is health without armor. Effective HP is health with the "
+        "equipped armor. Lowest recorded HP is used by the game to calculate "
+        "injuries; it is not current health.",
     "Puntería": "Aim",
     "Voluntad": "Will",
     "Bajas": "Kills",
@@ -231,6 +252,21 @@ EN = {
     "Editar objeto": "Edit item",
     "Editar país": "Edit country",
     "Editar valor": "Edit value",
+    "Equipo": "Equipment",
+    "Armadura": "Armor",
+    "Pistola": "Pistol",
+    "Ranuras grandes": "Large slots",
+    "Ranuras pequeñas": "Small slots",
+    "Ranuras": "Slots",
+    "Arma {n}": "Weapon {n}",
+    "Objeto {n}": "Item {n}",
+    "Ninguno": "None",
+    "Armadura, pistola, armas y objetos. Los objetos deben existir en la partida; el editor no comprueba el inventario de la base.":
+        "Armor, pistol, weapons and items. Items must exist in the save; the "
+        "editor does not check the base inventory.",
+    "En una partida táctica el equipo real está en los actores de arma de la misión. Aquí puedes editar estadísticas, pero no el equipo táctico.":
+        "In a tactical save the real equipment lives in the mission's weapon "
+        "actors. Here you can edit stats, but not tactical equipment.",
     "Editar dinero": "Edit cash",
     "Editar científicos": "Edit scientists",
     "Editar ingenieros": "Edit engineers",

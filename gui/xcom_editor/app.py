@@ -84,6 +84,8 @@ class XcomEditor(tk.Tk):
         self._tree_loaded: set = set()
         self._loading = False
         self._dirty = False
+        self._save_sort_key = "fecha"
+        self._save_sort_reverse = True
 
         self.var_status = tk.StringVar(value="Detectando partidas…")
         self.var_dirty = tk.StringVar(value="Sin cambios")
@@ -92,6 +94,8 @@ class XcomEditor(tk.Tk):
         self.var_soldier_filter = tk.StringVar(value="")
         self.var_unit_filter = tk.StringVar(value="")
         self.var_item_filter = tk.StringVar(value="")
+        self.var_data_filter = tk.StringVar(value="")
+        self._data_filter_job = None
 
         self._build_ui()
         self.after(120, self.start)
@@ -177,14 +181,18 @@ class XcomEditor(tk.Tk):
             tree_wrap, columns=("tipo", "fecha", "desc"), show="tree headings",
             selectmode="browse",
         )
-        self.save_tree.heading("#0", text=T("Nº"))
-        self.save_tree.heading("tipo", text=T("Tipo"))
-        self.save_tree.heading("fecha", text=T("Fecha"))
-        self.save_tree.heading("desc", text=T("Descripción"))
+        self.save_tree.heading("#0", text=T("Nº"),
+                               command=lambda: self._sort_save_list("slot"))
+        self.save_tree.heading("tipo", text=T("Tipo"),
+                               command=lambda: self._sort_save_list("tipo"))
+        self.save_tree.heading("fecha", text=T("Modificado"),
+                               command=lambda: self._sort_save_list("fecha"))
+        self.save_tree.heading("desc", text=T("Descripción"),
+                               command=lambda: self._sort_save_list("desc"))
         self.save_tree.column("#0", width=38, stretch=False, anchor="center")
         self.save_tree.column("tipo", width=58, stretch=False, anchor="center")
-        self.save_tree.column("fecha", width=74, stretch=False)
-        self.save_tree.column("desc", width=228, stretch=True)
+        self.save_tree.column("fecha", width=102, stretch=False)
+        self.save_tree.column("desc", width=214, stretch=True)
         self.save_tree.tag_configure("tactical", foreground=AMBER)
         self.save_tree.tag_configure("geo", foreground=ACCENT)
         self.save_tree.tag_configure("error", foreground=DANGER)
@@ -225,7 +233,7 @@ class XcomEditor(tk.Tk):
         self.notebook.add(self.tab_units, text=T("Unidades"))
         self.notebook.add(self.tab_items, text=T("Objetos"))
         self.notebook.add(self.tab_countries, text=T("Países"))
-        self.notebook.add(self.tab_data, text=T("Datos"))
+        self.notebook.add(self.tab_data, text=T("Avanzado"))
         self.notebook.add(self.tab_log, text=T("Registro"))
 
         self._build_summary_tab()
@@ -274,9 +282,9 @@ class XcomEditor(tk.Tk):
         self.soldier_tree = self._make_table(
             self.tab_soldiers,
             ("nombre", "rango", "clase", "estado", "pv", "aim", "will", "xp", "bajas", "misiones"),
-            (T("Nombre"), T("Rango"), T("Clase"), T("Estado"), T("PV"),
+            (T("Nombre"), T("Rango"), T("Clase"), T("Estado"), T("PV base"),
              T("Puntería"), T("Voluntad"), "XP", T("Bajas"), T("Misiones")),
-            (190, 80, 100, 105, 42, 65, 70, 60, 50, 60),
+            (190, 80, 100, 105, 62, 65, 70, 60, 50, 60),
         )
         self.soldier_tree.tag_configure("wounded", foreground=AMBER)
         self.soldier_tree.tag_configure("kia", foreground=DANGER)
@@ -291,9 +299,9 @@ class XcomEditor(tk.Tk):
         self.unit_tree = self._make_table(
             self.tab_units,
             ("nombre", "tipo", "bando", "pv", "pvmax", "aim", "will", "rango", "xp", "bajas"),
-            (T("Unidad"), T("Tipo"), T("Bando"), T("PV"), T("PV máx."),
+            (T("Unidad"), T("Tipo"), T("Bando"), T("PV base"), T("PV efectivo"),
              T("Puntería"), T("Voluntad"), T("Rango"), "XP", T("Bajas")),
-            (190, 115, 75, 48, 62, 68, 72, 80, 60, 55),
+            (190, 115, 75, 62, 74, 68, 72, 80, 60, 55),
         )
         self.unit_tree.tag_configure("alien", foreground=AMBER)
         self.unit_tree.tag_configure("soldier", foreground=FG)
@@ -359,16 +367,33 @@ class XcomEditor(tk.Tk):
         return tree
 
     def _build_data_tab(self):
+        intro = tk.Frame(self.tab_data, bg=BG)
+        intro.pack(fill="x", padx=16, pady=(14, 4))
+        tk.Label(intro, text=T("AVANZADO"), bg=BG, fg=ACCENT,
+                 font=font(9, "bold"), anchor="w").pack(fill="x")
+        tk.Label(
+            intro,
+            text=T("Esta pestaña muestra el árbol interno de la partida. Sirve "
+                   "para cambiar propiedades que no tienen una vista propia "
+                   "(investigación, instalaciones, IA, etc.). Para lo habitual "
+                   "usa Resumen, Soldados u Objetos. Doble clic en un valor "
+                   "para editarlo."),
+            bg=BG, fg=MUTED, font=font(8), anchor="w", justify="left",
+            wraplength=700,
+        ).pack(fill="x", pady=(2, 8))
         bar = tk.Frame(self.tab_data, bg=BG)
-        bar.pack(fill="x", padx=16, pady=(14, 8))
-        tk.Label(bar, text=T("ÁRBOL DE DATOS"), bg=BG, fg=ACCENT,
-                 font=font(9, "bold")).pack(side="left")
-        tk.Label(bar, text=T("Doble clic en un valor para editarlo"), bg=BG,
-                 fg=MUTED, font=font(8)).pack(side="left", padx=12)
+        bar.pack(fill="x", padx=16, pady=(0, 8))
+        tk.Label(bar, text=T("BUSCAR"), bg=BG, fg=FAINT,
+                 font=font(8, "bold")).pack(side="left")
+        ttk.Entry(bar, textvariable=self.var_data_filter, width=30).pack(
+            side="left", padx=(8, 8))
+        self.var_data_filter.trace_add("write", lambda *a: self._schedule_data_filter())
         ttk.Button(bar, text=T("Refrescar"), style="Ghost.TButton",
                    command=self._populate_data_tree).pack(side="right")
         ttk.Button(bar, text=T("Contraer todo"), style="Ghost.TButton",
                    command=self._collapse_data).pack(side="right", padx=(0, 6))
+        tk.Label(bar, text=T("Doble clic en un valor para editarlo"), bg=BG,
+                 fg=MUTED, font=font(8)).pack(side="left")
         wrap = tk.Frame(self.tab_data, bg=BG)
         wrap.pack(fill="both", expand=True, padx=16, pady=(0, 16))
         self.data_tree = ttk.Treeview(
@@ -492,13 +517,21 @@ class XcomEditor(tk.Tk):
             self._select_tree_path(target.path)
 
     def _fill_save_list(self):
+        selected = self.save_tree.selection()
+        selected_path = selected[0] if selected else None
         self.save_tree.delete(*self.save_tree.get_children())
         query = self.var_filter.get().strip().lower()
+        items = []
         for info in self.saves:
             if query:
                 hay = f"{info.name} {info.description} {info.time} {info.kind}".lower()
                 if query not in hay:
                     continue
+            items.append(info)
+        items.sort(key=lambda i: self._save_sort_value(i, self._save_sort_key),
+                   reverse=self._save_sort_reverse)
+        self._update_save_sort_headings()
+        for info in items:
             tags = []
             if info.error:
                 tags = ["error"]
@@ -510,9 +543,45 @@ class XcomEditor(tk.Tk):
                 tags.append("ironman")
             text = str(info.slot or info.name)
             desc = self._short_description(info)
+            modified = time.strftime("%d/%m/%y %H:%M", time.localtime(info.mtime))
             self.save_tree.insert("", "end", iid=info.path, text=text,
-                                  values=(info.kind, info.time.split(" ")[0] if info.time else "",
-                                          desc), tags=tags)
+                                  values=(info.kind, modified, desc), tags=tags)
+        if selected_path and self.save_tree.exists(selected_path):
+            self.save_tree.selection_set(selected_path)
+            self.save_tree.focus(selected_path)
+
+    @staticmethod
+    def _save_sort_value(info: SaveInfo, key: str):
+        if key == "slot":
+            return (info.slot, info.name.lower())
+        if key == "tipo":
+            return (info.kind_key, info.name.lower())
+        if key == "fecha":
+            return (info.mtime, info.name.lower())
+        if key == "desc":
+            return ((info.description or info.name).lower(), info.name.lower())
+        return info.mtime
+
+    def _sort_save_list(self, key: str):
+        if key == self._save_sort_key:
+            self._save_sort_reverse = not self._save_sort_reverse
+        else:
+            self._save_sort_key = key
+            self._save_sort_reverse = key == "fecha"
+        self._fill_save_list()
+
+    def _update_save_sort_headings(self):
+        labels = {
+            "slot": T("Nº"), "tipo": T("Tipo"),
+            "fecha": T("Modificado"), "desc": T("Descripción"),
+        }
+        columns = {"slot": "#0", "tipo": "tipo", "fecha": "fecha",
+                   "desc": "desc"}
+        for key, column in columns.items():
+            arrow = ""
+            if key == self._save_sort_key:
+                arrow = " ▼" if self._save_sort_reverse else " ▲"
+            self.save_tree.heading(column, text=labels[key] + arrow)
 
     @staticmethod
     def _short_description(info: SaveInfo) -> str:
@@ -572,6 +641,8 @@ class XcomEditor(tk.Tk):
             T("{size} · {map}", size=_human_size(info.size),
               map=info.map_command[:52]) if info.map_command else _human_size(info.size),
         ]
+        bits.append(T("Archivo modificado: {date}", date=time.strftime(
+            "%d/%m/%Y %H:%M", time.localtime(info.mtime))))
         flags = []
         if info.ironman:
             flags.append(T("Ironman"))
@@ -652,6 +723,9 @@ class XcomEditor(tk.Tk):
         self._populate_data_tree()
         if self.initial_tab:
             wanted = self.initial_tab.lower()
+            aliases = {"datos": "avanzado", "data": "avanzado",
+                       "advanced": "avanzado", "summary": "resumen"}
+            wanted = aliases.get(wanted, wanted)
             for tab in (self.tab_summary, self.tab_soldiers, self.tab_units,
                         self.tab_items, self.tab_countries, self.tab_data,
                         self.tab_log):
@@ -1005,13 +1079,53 @@ class XcomEditor(tk.Tk):
         self.wait_window(dlg)
 
     # ------------------------------------------------------------------ data tree
+    def _schedule_data_filter(self):
+        if self._data_filter_job is not None:
+            try:
+                self.after_cancel(self._data_filter_job)
+            except tk.TclError:
+                pass
+        self._data_filter_job = self.after(250, self._populate_data_tree)
+
+    @classmethod
+    def _props_match(cls, props, query: str, depth: int = 0) -> bool:
+        if depth > 8:
+            return False
+        for prop in props:
+            if query in prop.name.lower():
+                return True
+            if prop.children and cls._props_match(prop.children, query, depth + 1):
+                return True
+            if prop.kind == "ArrayProperty" and prop.array_kind == "structs":
+                for element in prop.elements:
+                    if cls._props_match(element, query, depth + 1):
+                        return True
+        return False
+
+    def _data_matches(self, checkpoint) -> bool:
+        query = self.var_data_filter.get().strip().lower()
+        if not query:
+            return True
+        if query in checkpoint.instance_name.lower():
+            return True
+        if query in checkpoint.class_name.lower():
+            return True
+        return self._props_match(checkpoint.properties, query)
+
     def _populate_data_tree(self):
+        self._data_filter_job = None
         self.data_tree.delete(*self.data_tree.get_children())
         self._tree_objects.clear()
         self._tree_loaded.clear()
         if self.save is None:
             return
+        query = self.var_data_filter.get().strip().lower()
+        any_chunk = False
         for ci, chunk in enumerate(self.save.chunks):
+            checkpoints = [c for c in chunk.checkpoints if self._data_matches(c)]
+            if query and not checkpoints:
+                continue
+            any_chunk = True
             title = T("Bloque {n} · {game}", n=ci + 1, game=chunk.game_type or "?")
             iid = self.data_tree.insert(
                 "", "end", text=title, open=False,
@@ -1020,7 +1134,7 @@ class XcomEditor(tk.Tk):
                 tags=["chunk"],
             )
             self._tree_objects[iid] = ("chunk", chunk)
-        if self.save.trailing:
+        if self.save.trailing and not query:
             iid = self.data_tree.insert(
                 "", "end", text=T("Datos tácticos desconocidos (preservados)"),
                 values=(T("opaco"), _human_size(len(self.save.trailing)),
@@ -1028,6 +1142,9 @@ class XcomEditor(tk.Tk):
                 tags=["chunk"],
             )
             self._tree_objects[iid] = ("trailing", None)
+        if query and not any_chunk:
+            self.data_tree.insert("", "end", text=T("Sin resultados"),
+                                  values=("", "", ""))
 
     def _on_tree_open(self, event):
         iid = self.data_tree.focus()
@@ -1040,6 +1157,8 @@ class XcomEditor(tk.Tk):
         kind, value = obj
         if kind == "chunk":
             for chk in value.checkpoints:
+                if not self._data_matches(chk):
+                    continue
                 cid = self.data_tree.insert(
                     iid, "end", text=chk.instance_name,
                     values=(chk.class_name,

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0 — 2026-12-11
+
+### Añadido
+
+- Ordenación de la lista de guardados por columna (ranura, tipo, fecha de
+  modificación o descripción), con fecha descendente por defecto.
+- Edición de equipo en el diálogo de soldados de geoscape: armadura, pistola,
+  armas grandes y objetos pequeños, con catálogo leído de la instalación del
+  juego.
+- Buscador en la pestaña Avanzado y explicación de para qué sirve.
+
+### Cambiado
+
+- La columna de fecha de la lista muestra la fecha de modificación del archivo.
+- Etiquetas de PV más claras: «PV base (sin armadura)», «PV efectivos (con
+  armadura)» y «PV mínimo registrado» (informativo, no editable).
+- La pestaña «Datos» pasa a llamarse «Avanzado».
+
 ## 0.2.0 — 2026-12-08
 
 ### Añadido
