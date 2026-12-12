@@ -173,6 +173,8 @@ activan si existe la carpeta de guardado (o con `XCOM_SAVE_DIR`).
 - No se incluyen nombres de objetos del juego: se leen de la instalación local
   cuando está disponible. Si no se encuentra el juego, se muestran identificadores.
 - El selector de idioma cambia la interfaz al instante (español/inglés).
+- El catálogo de equipo se calibró con partidas de Enemy Unknown. En Enemy
+  Within algunos identificadores de objeto pueden variar.
 - Los nombres de unidades alienígenas se muestran a partir del identificador de
   clase guardado en la partida, no de textos del juego.
 

@@ -169,6 +169,9 @@ class XcomEditor(tk.Tk):
         self.lbl_save_count = tk.Label(top, text="0", bg=SURFACE, fg=MUTED,
                                        font=font(9))
         self.lbl_save_count.pack(side="right")
+        tk.Label(side, text=T("Clic en una columna para ordenar"),
+                 bg=SURFACE, fg=FAINT, font=font(8), anchor="w").pack(
+            fill="x", padx=14, pady=(0, 4))
 
         search = tk.Frame(side, bg=SURFACE)
         search.pack(fill="x", padx=14, pady=(0, 8))

@@ -94,6 +94,7 @@ EN = {
     "PARTIDAS EN": "SAVES IN",
     "Elegir carpeta…": "Choose folder…",
     "PARTIDAS": "SAVES",
+    "Clic en una columna para ordenar": "Click a column to sort",
     "Nº": "No.",
     "Tipo": "Type",
     "Fecha": "Date",
