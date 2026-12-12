@@ -64,7 +64,7 @@ def main() -> int:
     print(f"\nListo: {out}")
     if not onefile:
         # Ship the documentation next to the executable.
-        for name in ("README.md", "README.en.md", "LEEME.md", "CHANGELOG.md",
+        for name in ("README.md", "README.es.md", "LEEME.md", "CHANGELOG.md",
                      "LICENSE", "NOTICE"):
             src = os.path.join(ROOT, name)
             if os.path.isfile(src):

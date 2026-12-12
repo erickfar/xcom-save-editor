@@ -17,6 +17,8 @@
 - Etiquetas de PV más claras: «PV base (sin armadura)», «PV efectivos (con
   armadura)» y «PV mínimo registrado» (informativo, no editable).
 - La pestaña «Datos» pasa a llamarse «Avanzado».
+- El README principal del repositorio es ahora la versión en inglés, con enlace
+  visible a la versión en español.
 
 ## 0.2.0 — 2026-12-08
 

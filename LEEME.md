@@ -16,8 +16,8 @@ XCOM Save Editor\
 ├── docs\                      documentación técnica y legal
 ├── build_exe.py               empaquetado PyInstaller
 ├── build_exe.bat              atajo para Windows
-├── README.md                  presentación en español
-├── README.en.md               presentación en inglés
+├── README.md                  presentación principal (inglés)
+├── README.es.md               presentación en español
 ├── LICENSE                    GPL-2.0
 └── xcomsave (raíz)            código C++ original del fork
 ```
