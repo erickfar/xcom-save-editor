@@ -284,5 +284,17 @@ TABLE = {
   "Only abilities up to the current rank can be edited.": "Редактировать можно только способности до текущего ранга.",
   "Only current research projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active research.": "Показаны только текущие исследования. Дважды щёлкните, чтобы изменить оставшиеся часы. Если таблица пуста, активных исследований нет.",
   "Only active foundry projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active project.": "Показаны только активные проекты фондри. Дважды щёлкните, чтобы изменить оставшиеся часы. Если таблица пуста, активных проектов нет.",
-  "Only active construction projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active construction.": "Показаны только активные проекты строительства. Дважды щёлкните, чтобы изменить оставшиеся часы. Если таблица пуста, активных проектов нет."
+  "Only active construction projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active construction.": "Показаны только активные проекты строительства. Дважды щёлкните, чтобы изменить оставшиеся часы. Если таблица пуста, активных проектов нет.",
+  "Hangar": "Ангар",
+  "HANGAR": "АНГАР",
+  "Edit aircraft": "Изменить самолёт",
+  "Callsign": "Позывной",
+  "Current HP": "Текущие ОЗ",
+  "Weapon": "Оружие",
+  "Max HP: {value}": "Макс. ОЗ: {value}",
+  "Kills: {value}": "Победы: {value}",
+  "Hours in repair: {value}": "Часов в ремонте: {value}",
+  "Skyranger: {missions} missions · {upgrades} upgrades · {capacity} slots": "Skyranger: {missions} миссий · {upgrades} улучшений · {capacity} мест",
+  "Only aircraft and their assigned weapon are edited here; global upgrades belong to the foundry.": "Здесь редактируются только самолёты и их оружие; глобальные улучшения относятся к фондри.",
+  "There are no aircraft in the hangar.": "В ангаре нет самолётов."
 }

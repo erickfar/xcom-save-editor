@@ -9,6 +9,7 @@ from typing import Callable, Optional
 from . import i18n, saver
 from .donation import DONATION_URL
 from .equipment import EQUIP_NONE, ItemCatalog, read_inventory
+from .hangar_data import ShipRow
 from .model import Property, SaveFile, XString
 from .perks import (
     CLASS_CHOICES, CLASS_TREES, CLASS_WEAPON, perk_description, perk_name,
@@ -24,7 +25,7 @@ from .theme import (
 
 __all__ = [
     "ValueDialog", "SoldierDialog", "ItemDialog", "CountryDialog",
-    "PropertyDialog", "DonationDialog",
+    "PropertyDialog", "DonationDialog", "ShipDialog",
 ]
 
 
@@ -879,6 +880,102 @@ class SoldierDialog(BaseDialog):
             raise ValueError(T("El valor debe estar entre {lo} y {hi}.",
                                lo=lo, hi=hi))
         return value
+
+
+class ShipDialog(BaseDialog):
+    """Aircraft callsign, current HP and assigned weapon."""
+
+    def __init__(self, parent, save: SaveFile, row: ShipRow, loc,
+                 on_saved: Callable):
+        super().__init__(parent, T("Editar nave"), row.callsign)
+        self.save = save
+        self.row = row
+        self.loc = loc
+        self.on_saved = on_saved
+        self.vars = {}
+
+        form = tk.Frame(self.body, bg=BG)
+        form.pack(fill="x")
+        form.columnconfigure(1, weight=1)
+        form.columnconfigure(3, weight=1)
+        self._entry(form, 0, 0, T("Indicativo"), "callsign", row.callsign)
+        self._int(form, 0, 2, T("PV actuales"), "hp", row.hp, 0, 100000)
+        tk.Label(form, text=T("Tipo"), bg=BG, fg=MUTED, font=font(9),
+                 anchor="w").grid(row=1, column=0, sticky="w", pady=4)
+        tk.Label(form, text=row.type_name, bg=BG, fg=FG, font=font(9),
+                 anchor="w").grid(row=1, column=1, sticky="w", pady=4)
+        tk.Label(form, text=T("Estado"), bg=BG, fg=MUTED, font=font(9),
+                 anchor="w").grid(row=1, column=2, sticky="w", pady=4)
+        tk.Label(form, text=row.status_name, bg=BG, fg=FG, font=font(9),
+                 anchor="w").grid(row=1, column=3, sticky="w", pady=4)
+
+        tk.Label(form, text=T("Arma"), bg=BG, fg=MUTED, font=font(9),
+                 anchor="w").grid(row=2, column=0, sticky="w", pady=4)
+        labels = [label for _enum, label in row.weapon_choices]
+        self._weapon_map = {label: enum for enum, label in row.weapon_choices}
+        current = next((label for enum, label in row.weapon_choices
+                        if enum == row.weapon_enum), row.weapon_name)
+        if current not in labels:
+            labels.append(current)
+            self._weapon_map[current] = row.weapon_enum
+        self.weapon_var = tk.StringVar(value=current)
+        ttk.Combobox(form, textvariable=self.weapon_var, values=labels,
+                     state="readonly", width=28).grid(
+            row=2, column=1, columnspan=3, sticky="ew", pady=4, padx=(0, 14))
+
+        info = tk.Frame(self.body, bg=BG)
+        info.pack(fill="x", pady=(10, 0))
+        tk.Label(info, text=T("PV máximos: {value}", value=row.max_hp),
+                 bg=BG, fg=MUTED, font=font(8), anchor="w").pack(side="left")
+        tk.Label(info, text=T("Bajas: {value}", value=row.kills),
+                 bg=BG, fg=MUTED, font=font(8), anchor="w").pack(
+            side="left", padx=(16, 0))
+        if row.hours_down:
+            tk.Label(info, text=T("Horas en reparación: {value}",
+                                  value=row.hours_down),
+                     bg=BG, fg=AMBER, font=font(8), anchor="w").pack(
+                side="left", padx=(16, 0))
+
+    def _entry(self, parent, row, col, label, key, value):
+        tk.Label(parent, text=label, bg=BG, fg=MUTED, font=font(9),
+                 anchor="w").grid(row=row, column=col, sticky="w", pady=4,
+                                  padx=(0, 8))
+        var = tk.StringVar(value=value or "")
+        ttk.Entry(parent, textvariable=var, width=22).grid(
+            row=row, column=col + 1, sticky="ew", pady=4, padx=(0, 14))
+        self.vars[key] = var
+
+    def _int(self, parent, row, col, label, key, value, minimum, maximum):
+        tk.Label(parent, text=label, bg=BG, fg=MUTED, font=font(9),
+                 anchor="w").grid(row=row, column=col, sticky="w", pady=4,
+                                  padx=(0, 8))
+        var = tk.StringVar(value=str(value))
+        ttk.Entry(parent, textvariable=var, width=14).grid(
+            row=row, column=col + 1, sticky="ew", pady=4, padx=(0, 14))
+        self.vars[key] = (var, minimum, maximum)
+
+    def _parse(self, var, lo, hi):
+        try:
+            value = int(var.get().strip(), 10)
+        except ValueError:
+            raise ValueError(T("Introduce un número entero."))
+        if value < lo or value > hi:
+            raise ValueError(T("El valor debe estar entre {lo} y {hi}.",
+                               lo=lo, hi=hi))
+        return value
+
+    def apply(self):
+        callsign = self.vars["callsign"].get().strip()
+        if self.row.callsign_prop is not None:
+            saver.set_string(self.save, self.row.callsign_prop.value, callsign)
+        var, lo, hi = self.vars["hp"]
+        if self.row.hp_prop is not None:
+            saver.set_int(self.save, self.row.hp_prop, self._parse(var, lo, hi))
+        weapon = self._weapon_map.get(self.weapon_var.get(), self.row.weapon_enum)
+        if self.row.weapon_prop is not None and weapon != self.row.weapon_enum:
+            saver.set_enum_name_resize(self.save, self.row.weapon_prop, weapon)
+        self.on_saved()
+        return True
 
 
 class ItemDialog(BaseDialog):

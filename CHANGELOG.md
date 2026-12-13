@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 — 2026-12-13
+
+### Añadido
+
+- Pestaña **Hangar** con interceptores/Firestorms: indicativo, tipo, estado,
+  PV actuales, arma asignada, bajas y resumen del Skyranger.
+- Edición del indicativo, PV actuales y arma asignada de cada nave.
+- Nombres de naves, armas y estados leídos de la instalación del juego.
+
 ## 0.6.0 — 2026-12-13
 
 ### Añadido

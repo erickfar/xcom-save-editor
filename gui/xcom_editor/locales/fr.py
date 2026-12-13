@@ -284,5 +284,17 @@ TABLE = {
   "Only abilities up to the current rank can be edited.": "Seules les compétences jusqu’au grade actuel sont modifiables.",
   "Only current research projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active research.": "Seuls les projets de recherche en cours sont affichés. Double-cliquez pour modifier les heures restantes. Si le tableau est vide, aucune recherche n’est active.",
   "Only active foundry projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active project.": "Seuls les projets de fonderie actifs sont affichés. Double-cliquez pour modifier les heures restantes. Si le tableau est vide, aucun projet n’est actif.",
-  "Only active construction projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active construction.": "Seuls les projets de construction actifs sont affichés. Double-cliquez pour modifier les heures restantes. Si le tableau est vide, aucune construction n’est active."
+  "Only active construction projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active construction.": "Seuls les projets de construction actifs sont affichés. Double-cliquez pour modifier les heures restantes. Si le tableau est vide, aucune construction n’est active.",
+  "Hangar": "Hangar",
+  "HANGAR": "HANGAR",
+  "Edit aircraft": "Modifier l’appareil",
+  "Callsign": "Indicatif",
+  "Current HP": "PV actuels",
+  "Weapon": "Arme",
+  "Max HP: {value}": "PV max : {value}",
+  "Kills: {value}": "Victoires : {value}",
+  "Hours in repair: {value}": "Heures de réparation : {value}",
+  "Skyranger: {missions} missions · {upgrades} upgrades · {capacity} slots": "Skyranger : {missions} missions · {upgrades} améliorations · {capacity} places",
+  "Only aircraft and their assigned weapon are edited here; global upgrades belong to the foundry.": "Seuls les appareils et leur arme sont modifiés ici ; les améliorations globales concernent la fonderie.",
+  "There are no aircraft in the hangar.": "Aucun appareil dans le hangar."
 }

@@ -12,6 +12,7 @@ from typing import Dict, List, Optional
 from . import __version__, i18n, saver
 from .base_data import read_base
 from .game_data import Localization, find_game_dir
+from .hangar_data import read_hangar
 from .model import (
     Checkpoint, Property, SaveFile, VERSION_ANDROID, VERSION_EU, VERSION_EW,
     prop_by_name, walk_properties,
@@ -23,8 +24,8 @@ from .sections import (
     soldier_power, storage_items, strategy_soldiers, tactical_units,
 )
 from .dialogs import (
-    CountryDialog, DonationDialog, ItemDialog, PropertyDialog, SoldierDialog,
-    ValueDialog,
+    CountryDialog, DonationDialog, ItemDialog, PropertyDialog, ShipDialog,
+    SoldierDialog, ValueDialog,
 )
 from .theme import (
     ACCENT, ACCENT_DARK, AMBER, BG, BORDER, DANGER, FAINT, FG, INFO, MUTED,
@@ -238,6 +239,7 @@ class XcomEditor(tk.Tk):
         self.tab_items = tk.Frame(self.notebook, bg=BG)
         self.tab_countries = tk.Frame(self.notebook, bg=BG)
         self.tab_base = tk.Frame(self.notebook, bg=BG)
+        self.tab_hangar = tk.Frame(self.notebook, bg=BG)
         self.tab_data = tk.Frame(self.notebook, bg=BG)
         self.tab_log = tk.Frame(self.notebook, bg=BG)
         self.notebook.add(self.tab_summary, text=T("Resumen"))
@@ -246,6 +248,7 @@ class XcomEditor(tk.Tk):
         self.notebook.add(self.tab_items, text=T("Objetos"))
         self.notebook.add(self.tab_countries, text=T("Países"))
         self.notebook.add(self.tab_base, text=T("Base"))
+        self.notebook.add(self.tab_hangar, text=T("Hangar"))
         self.notebook.add(self.tab_data, text=T("Avanzado"))
         self.notebook.add(self.tab_log, text=T("Registro"))
 
@@ -255,6 +258,7 @@ class XcomEditor(tk.Tk):
         self._build_items_tab()
         self._build_countries_tab()
         self._build_base_tab()
+        self._build_hangar_tab()
         self._build_data_tab()
         self._build_log_tab()
 
@@ -527,6 +531,60 @@ class XcomEditor(tk.Tk):
         wrap.rowconfigure(0, weight=1)
         wrap.columnconfigure(0, weight=1)
         return tree
+
+    def _build_hangar_tab(self):
+        intro = tk.Frame(self.tab_hangar, bg=BG)
+        intro.pack(fill="x", padx=16, pady=(12, 6))
+        tk.Label(intro, text=T("HANGAR"), bg=BG, fg=ACCENT,
+                 font=font(9, "bold"), anchor="w").pack(fill="x")
+        tk.Label(intro, text=T("Solo se editan las naves y su arma asignada; "
+                               "las mejoras globales pertenecen a la forja."),
+                 bg=BG, fg=MUTED, font=font(8), anchor="w", justify="left",
+                 wraplength=700).pack(fill="x", pady=(2, 4))
+        self.skyranger_label = tk.Label(intro, text="", bg=BG, fg=MUTED,
+                                        font=font(8), anchor="w")
+        self.skyranger_label.pack(fill="x", pady=(2, 0))
+        self.ship_tree = self._make_table(
+            self.tab_hangar,
+            ("nombre", "tipo", "estado", "pv", "arma", "bajas"),
+            (T("Nombre"), T("Tipo"), T("Estado"), T("PV actuales"),
+             T("Arma"), T("Bajas")),
+            (150, 110, 110, 90, 220, 70))
+        self.ship_tree.bind("<Double-1>", lambda e: self._edit_ship())
+
+    def _refresh_hangar(self):
+        if not hasattr(self, "ship_tree"):
+            return
+        self.ship_tree.delete(*self.ship_tree.get_children())
+        self.hangar_ships = []
+        if self.save is None or self.save.tactical:
+            if hasattr(self, "skyranger_label"):
+                self.skyranger_label.configure(text="")
+            return
+        hangar = read_hangar(self.save, self.loc)
+        self.hangar_ships = hangar.ships
+        for index, ship in enumerate(hangar.ships):
+            self.ship_tree.insert(
+                "", "end", iid=f"ship-{index}",
+                values=(ship.callsign, ship.type_name, ship.status_name,
+                        ship.hp, ship.weapon_name, ship.kills))
+        if hangar.dropship is not None and hasattr(self, "skyranger_label"):
+            d = hangar.dropship
+            self.skyranger_label.configure(text=T(
+                "Skyranger: {missions} misiones · {upgrades} mejoras · "
+                "{capacity} plazas",
+                missions=d.missions, upgrades=d.upgrades,
+                capacity=d.capacity))
+        elif hasattr(self, "skyranger_label"):
+            self.skyranger_label.configure(text="")
+
+    def _edit_ship(self):
+        selection = self.ship_tree.selection()
+        if not selection or self.save is None:
+            return
+        ship = self.hangar_ships[int(selection[0].split("-", 1)[1])]
+        dlg = ShipDialog(self, self.save, ship, self.loc, self._after_edit)
+        self.wait_window(dlg)
 
     def _build_data_tab(self):
         intro = tk.Frame(self.tab_data, bg=BG)
@@ -870,6 +928,7 @@ class XcomEditor(tk.Tk):
         self.notebook.tab(self.tab_items, state="hidden" if tactical else "normal")
         self.notebook.tab(self.tab_countries, state="hidden" if tactical else "normal")
         self.notebook.tab(self.tab_base, state="hidden" if tactical else "normal")
+        self.notebook.tab(self.tab_hangar, state="hidden" if tactical else "normal")
         if tactical:
             self.notebook.select(self.tab_summary)
         else:
@@ -884,6 +943,7 @@ class XcomEditor(tk.Tk):
         self._refresh_items()
         self._refresh_countries()
         self._refresh_base()
+        self._refresh_hangar()
         self._populate_data_tree()
         if self.initial_tab:
             wanted = self.initial_tab.lower()
@@ -892,7 +952,7 @@ class XcomEditor(tk.Tk):
             wanted = aliases.get(wanted, wanted)
             for tab in (self.tab_summary, self.tab_soldiers, self.tab_units,
                         self.tab_items, self.tab_countries, self.tab_base,
-                        self.tab_data, self.tab_log):
+                        self.tab_hangar, self.tab_data, self.tab_log):
                 if self.notebook.tab(tab, "text").lower() == wanted:
                     self.notebook.select(tab)
                     break
@@ -946,7 +1006,7 @@ class XcomEditor(tk.Tk):
             child.destroy()
         for tree in (self.soldier_tree, self.unit_tree, self.item_tree,
                      self.country_tree, self.research_tree, self.foundry_tree,
-                     self.construction_tree, self.data_tree):
+                     self.construction_tree, self.ship_tree, self.data_tree):
             tree.delete(*tree.get_children())
         self.btn_save.state(["disabled"])
 
@@ -1473,6 +1533,7 @@ class XcomEditor(tk.Tk):
         self._refresh_items()
         self._refresh_countries()
         self._refresh_base()
+        self._refresh_hangar()
         self.var_status.set(T("Cambios sin guardar · pulsa «Guardar cambios» para aplicarlos"))
 
     def _update_dirty(self):

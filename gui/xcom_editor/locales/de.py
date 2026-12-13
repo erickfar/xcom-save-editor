@@ -284,5 +284,17 @@ TABLE = {
   "Only abilities up to the current rank can be edited.": "Nur Fähigkeiten bis zum aktuellen Rang können bearbeitet werden.",
   "Only current research projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active research.": "Es werden nur aktuelle Forschungsprojekte angezeigt. Doppelklick, um die verbleibenden Stunden zu bearbeiten. Ist die Tabelle leer, gibt es keine aktive Forschung.",
   "Only active foundry projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active project.": "Es werden nur aktive Gießerei-Projekte angezeigt. Doppelklick, um die verbleibenden Stunden zu bearbeiten. Ist die Tabelle leer, gibt es kein aktives Projekt.",
-  "Only active construction projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active construction.": "Es werden nur aktive Bauprojekte angezeigt. Doppelklick, um die verbleibenden Stunden zu bearbeiten. Ist die Tabelle leer, gibt es keinen aktiven Bau."
+  "Only active construction projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active construction.": "Es werden nur aktive Bauprojekte angezeigt. Doppelklick, um die verbleibenden Stunden zu bearbeiten. Ist die Tabelle leer, gibt es keinen aktiven Bau.",
+  "Hangar": "Hangar",
+  "HANGAR": "HANGAR",
+  "Edit aircraft": "Flugzeug bearbeiten",
+  "Callsign": "Rufzeichen",
+  "Current HP": "Aktuelle HP",
+  "Weapon": "Waffe",
+  "Max HP: {value}": "Max. HP: {value}",
+  "Kills: {value}": "Abschüsse: {value}",
+  "Hours in repair: {value}": "Stunden in Reparatur: {value}",
+  "Skyranger: {missions} missions · {upgrades} upgrades · {capacity} slots": "Skyranger: {missions} Missionen · {upgrades} Upgrades · {capacity} Plätze",
+  "Only aircraft and their assigned weapon are edited here; global upgrades belong to the foundry.": "Hier werden nur Flugzeuge und ihre Waffe bearbeitet; globale Upgrades gehören zur Gießerei.",
+  "There are no aircraft in the hangar.": "Es sind keine Flugzeuge im Hangar."
 }

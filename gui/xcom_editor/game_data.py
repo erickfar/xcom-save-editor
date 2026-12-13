@@ -202,6 +202,9 @@ class Localization:
         self.techs: Dict[str, str] = {}
         self.foundry: Dict[str, str] = {}
         self.facilities: Dict[str, str] = {}
+        self.ship_types: Dict[str, str] = {}
+        self.ship_weapons: Dict[str, str] = {}
+        self.ship_statuses: Dict[str, str] = {}
         self._loaded = False
         self.load()
 
@@ -287,6 +290,18 @@ class Localization:
                 m = re.match(r"m_aFacilityNames\[(eFacility_[A-Za-z0-9_]+)\]$", key)
                 if m:
                     self.facilities[m.group(1)] = value
+                    continue
+                m = re.match(r"ShipTypeNames\[(eShip_[A-Za-z0-9_]+)\]$", key)
+                if m:
+                    self.ship_types[m.group(1)] = value
+                    continue
+                m = re.match(r"ShipWeaponNames\[(eShipWeapon_[A-Za-z0-9_]+)\]$", key)
+                if m:
+                    self.ship_weapons[m.group(1)] = value
+                    continue
+                m = re.match(r"ShipStatusNames\[(eShipStatus_[A-Za-z0-9_]+)\]$", key)
+                if m:
+                    self.ship_statuses[m.group(1)] = value
 
     # ------------------------------------------------------------------ lookup
     @property
@@ -330,6 +345,30 @@ class Localization:
         # Game strings contain inline tags such as <XGAbility:.../>.
         text = re.sub(r"<[^>]+>", "", text)
         return re.sub(r"\s+", " ", text).strip()
+
+    def ship_type(self, enum_name: str) -> str:
+        if not enum_name:
+            return ""
+        if enum_name in self.ship_types:
+            return self.ship_types[enum_name]
+        return re.sub(r"(?<!^)(?=[A-Z])",
+                      " ", enum_name.replace("eShip_", "")).strip()
+
+    def ship_weapon(self, enum_name: str) -> str:
+        if not enum_name:
+            return ""
+        if enum_name in self.ship_weapons:
+            return self.ship_weapons[enum_name]
+        return re.sub(r"(?<!^)(?=[A-Z])",
+                      " ", enum_name.replace("eShipWeapon_", "")).strip()
+
+    def ship_status(self, enum_name: str) -> str:
+        if not enum_name:
+            return ""
+        if enum_name in self.ship_statuses:
+            return self.ship_statuses[enum_name]
+        return re.sub(r"(?<!^)(?=[A-Z])",
+                      " ", enum_name.replace("eShipStatus_", "")).strip()
 
     def tech_name(self, enum_name: str) -> str:
         if not enum_name:

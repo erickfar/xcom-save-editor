@@ -141,6 +141,21 @@ EN = {
     "Países": "Countries",
     "Base": "Base",
     "BASE": "BASE",
+    "Hangar": "Hangar",
+    "HANGAR": "HANGAR",
+    "Editar nave": "Edit aircraft",
+    "Indicativo": "Callsign",
+    "PV actuales": "Current HP",
+    "Arma": "Weapon",
+    "PV máximos: {value}": "Max HP: {value}",
+    "Bajas: {value}": "Kills: {value}",
+    "Horas en reparación: {value}": "Hours in repair: {value}",
+    "Skyranger: {missions} misiones · {upgrades} mejoras · {capacity} plazas":
+        "Skyranger: {missions} missions · {upgrades} upgrades · {capacity} slots",
+    "Solo se editan las naves y su arma asignada; las mejoras globales pertenecen a la forja.":
+        "Only aircraft and their assigned weapon are edited here; global "
+        "upgrades belong to the foundry.",
+    "No hay naves en el hangar.": "There are no aircraft in the hangar.",
     "Investigación": "Research",
     "Forja": "Foundry",
     "Construcción": "Construction",

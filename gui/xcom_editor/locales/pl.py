@@ -284,5 +284,17 @@ TABLE = {
   "Only abilities up to the current rank can be edited.": "Można edytować tylko umiejętności do bieżącego stopnia.",
   "Only current research projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active research.": "Wyświetlane są tylko bieżące badania. Kliknij dwukrotnie, aby edytować pozostałe godziny. Jeśli tabela jest pusta, nie ma aktywnych badań.",
   "Only active foundry projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active project.": "Wyświetlane są tylko aktywne projekty kuźni. Kliknij dwukrotnie, aby edytować pozostałe godziny. Jeśli tabela jest pusta, nie ma aktywnego projektu.",
-  "Only active construction projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active construction.": "Wyświetlane są tylko aktywne projekty budowy. Kliknij dwukrotnie, aby edytować pozostałe godziny. Jeśli tabela jest pusta, nie ma aktywnej budowy."
+  "Only active construction projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active construction.": "Wyświetlane są tylko aktywne projekty budowy. Kliknij dwukrotnie, aby edytować pozostałe godziny. Jeśli tabela jest pusta, nie ma aktywnej budowy.",
+  "Hangar": "Hangar",
+  "HANGAR": "HANGAR",
+  "Edit aircraft": "Edytuj samolot",
+  "Callsign": "Znak wywoławczy",
+  "Current HP": "Bieżące PŻ",
+  "Weapon": "Broń",
+  "Max HP: {value}": "Maks. PŻ: {value}",
+  "Kills: {value}": "Zestrzelenia: {value}",
+  "Hours in repair: {value}": "Godziny naprawy: {value}",
+  "Skyranger: {missions} missions · {upgrades} upgrades · {capacity} slots": "Skyranger: {missions} misji · {upgrades} ulepszeń · {capacity} miejsc",
+  "Only aircraft and their assigned weapon are edited here; global upgrades belong to the foundry.": "Tutaj edytuje się tylko samoloty i ich broń; globalne ulepszenia należą do kuźni.",
+  "There are no aircraft in the hangar.": "W hangarze nie ma samolotów."
 }

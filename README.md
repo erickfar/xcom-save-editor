@@ -41,6 +41,9 @@ written in Python/Tkinter.
 - **Base**: only in-progress research, foundry and construction projects are
   shown; the current research is labelled **Researching** and only its hours can
   be edited, keeping dependencies and resources intact.
+- **Hangar**: interceptors and Firestorms with callsign, type, status, current
+  HP, assigned weapon and kills, plus a Skyranger summary. Callsign, current HP
+  and weapon can be edited.
 - **Tactical units**: soldiers and aliens, base/effective HP, aim, will, rank
   and XP.
 - **Items**: inventory with names read from the local game and editable counts.
@@ -149,6 +152,7 @@ XCOM Save Editor/
 │       ├── base_data.py       research, foundry and construction
 │       ├── dialogs.py         editing dialogs
 │       ├── equipment.py       soldier equipment catalog
+│       ├── hangar_data.py     aircraft and Skyranger data
 │       ├── perks.py           class ability trees
 │       ├── parser.py          save reader
 │       ├── model.py           data model

@@ -151,6 +151,20 @@ desbloqueos cuando termina el proyecto activo.
 Al editar arrays numéricos usa `saver.set_array_int`; el parser calcula el
 desplazamiento de cada `ArrayElement` desde el inicio real del array.
 
+## Hangar
+
+`gui/xcom_editor/hangar_data.py` lee los checkpoints `XGShip_Interceptor` y
+`XGShip_Dropship`. De cada nave toma `m_strCallsign`, `m_iHP`, `m_iStatus`,
+`m_eWeapon` y los campos base de `m_kTShip` (tipo, velocidad, blindaje, rango).
+Las armas de nave se guardan como `eItem_IntWeap_*`; la interfaz las traduce a
+los nombres `eShipWeapon_*` de la localización y escribe de vuelta el enum de
+item. Cambiar el arma usa el serializador porque el nombre del enum puede cambiar
+de longitud.
+
+El Skyranger aporta capacidad, misiones y número de mejoras. Las mejoras
+globales de armas/naves y los proyectos de la forja no se editan aquí: pertenecen
+a la configuración del juego o a la pestaña Base.
+
 ## Añadir un campo a una vista
 
 1. Localiza la clase del checkpoint en `sections.py` (`XGStrategySoldier`,

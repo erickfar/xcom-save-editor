@@ -44,6 +44,9 @@ para usarse sin editar JSON a mano.
 - **Base**: solo se muestran investigaciones, proyectos de forja y
   construcciones en curso; la investigación actual aparece como **Investigando**
   y solo se editan sus horas, manteniendo dependencias y recursos.
+- **Hangar**: interceptores y Firestorms con indicativo, tipo, estado, PV
+  actuales, arma asignada y bajas, además de un resumen del Skyranger. Se pueden
+  editar indicativo, PV actuales y arma.
 - **Unidades tácticas**: soldados y alienígenas, PV base, PV actuales, puntería,
   voluntad, rango y XP.
 - **Objetos**: inventario con nombres leídos de la instalación del juego y
@@ -153,6 +156,7 @@ XCOM Save Editor/
 │       ├── app.py             ventana principal
 │       ├── base_data.py       investigación, forja y construcción
 │       ├── dialogs.py         diálogos de edición
+│       ├── hangar_data.py     naves y Skyranger
 │       ├── perks.py           árboles de habilidades
 │       ├── parser.py          lector de partidas
 │       ├── model.py           modelo de datos
