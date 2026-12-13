@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 — 2026-12-12
+
+### Añadido
+
+- Interfaz en **ruso, alemán, polaco y francés**, además de español e inglés.
+- READMEs en ruso, alemán, polaco y francés, con selector de idioma común.
+- Detección del idioma del sistema para los seis idiomas.
+
+### Cambiado
+
+- El selector de idioma muestra el nombre nativo de cada idioma.
+
 ## 0.3.0 — 2026-12-11
 
 ### Añadido

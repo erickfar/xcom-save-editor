@@ -26,16 +26,21 @@ def T(text: str, **kwargs) -> str:
 
 def center(win: tk.Toplevel, parent: tk.Misc):
     win.update_idletasks()
-    w = max(win.winfo_reqwidth(), 480)
-    h = win.winfo_reqheight()
+    screen_w = win.winfo_screenwidth()
+    screen_h = win.winfo_screenheight()
+    w = min(max(win.winfo_reqwidth(), 480), max(480, screen_w - 40))
+    h = min(win.winfo_reqheight(), max(420, screen_h - 90))
     x = parent.winfo_rootx() + (parent.winfo_width() - w) // 2
     y = parent.winfo_rooty() + max(20, (parent.winfo_height() - h) // 3)
-    win.geometry(f"{w}x{h}+{max(0, x)}+{max(0, y)}")
+    x = max(0, min(x, screen_w - w - 20))
+    y = max(0, min(y, screen_h - h - 40))
+    win.geometry(f"{w}x{h}+{x}+{y}")
     win.lift()
 
 
 class BaseDialog(tk.Toplevel):
-    def __init__(self, parent, title: str, subtitle: str = ""):
+    def __init__(self, parent, title: str, subtitle: str = "",
+                 scrollable: bool = False):
         super().__init__(parent)
         self.configure(bg=BG)
         self.title(title)
@@ -43,6 +48,7 @@ class BaseDialog(tk.Toplevel):
         self.transient(parent)
         self.result = None
         self._parent = parent
+        self._scrollable = scrollable
 
         head = tk.Frame(self, bg=SURFACE, padx=18, pady=14)
         head.pack(fill="x")
@@ -52,8 +58,26 @@ class BaseDialog(tk.Toplevel):
             tk.Label(head, text=subtitle, bg=SURFACE, fg=MUTED, font=font(9),
                      anchor="w", justify="left").pack(fill="x", pady=(3, 0))
 
-        self.body = tk.Frame(self, bg=BG, padx=18, pady=14)
-        self.body.pack(fill="both", expand=True)
+        if scrollable:
+            shell = tk.Frame(self, bg=BG)
+            shell.pack(fill="both", expand=True)
+            self._canvas = tk.Canvas(shell, bg=BG, highlightthickness=0,
+                                     bd=0)
+            self._vsb = ttk.Scrollbar(shell, orient="vertical",
+                                      command=self._canvas.yview)
+            self._canvas.configure(yscrollcommand=self._vsb.set)
+            self._canvas.pack(side="left", fill="both", expand=True)
+            self._vsb.pack(side="right", fill="y")
+            self.body = tk.Frame(self._canvas, bg=BG, padx=18, pady=14)
+            self._body_window = self._canvas.create_window(
+                (0, 0), window=self.body, anchor="nw")
+            self.body.bind("<Configure>", self._sync_scrollregion)
+            self._canvas.bind("<Configure>", self._resize_scroll_body)
+            self.bind_all("<MouseWheel>", self._on_mousewheel, add="+")
+        else:
+            self._canvas = None
+            self.body = tk.Frame(self, bg=BG, padx=18, pady=14)
+            self.body.pack(fill="both", expand=True)
 
         self.footer = tk.Frame(self, bg=BG, padx=18, pady=12)
         self.footer.pack(fill="x")
@@ -71,10 +95,46 @@ class BaseDialog(tk.Toplevel):
         self.attributes("-topmost", True)
 
         def show():
+            self._fit_scroll()
             center(self, parent)
             self.grab_set()
             self.focus_force()
         self.after(10, show)
+
+    def _fit_scroll(self):
+        if self._canvas is None:
+            return
+        self.update_idletasks()
+        max_body = max(240, self.winfo_screenheight() - 240)
+        self._canvas.configure(
+            height=min(max(self.body.winfo_reqheight(), 200), max_body),
+            width=max(self.body.winfo_reqwidth(), 520),
+        )
+        self.update_idletasks()
+
+    def _sync_scrollregion(self, _event=None):
+        if self._canvas is not None:
+            self._canvas.configure(scrollregion=self._canvas.bbox("all"))
+
+    def _resize_scroll_body(self, event):
+        if self._canvas is not None:
+            self._canvas.itemconfigure(self._body_window, width=event.width)
+
+    def _on_mousewheel(self, event):
+        if self._canvas is None:
+            return
+        try:
+            self._canvas.yview_scroll(int(-event.delta / 120) * 3, "units")
+        except tk.TclError:
+            pass
+
+    def destroy(self):
+        if getattr(self, "_scrollable", False):
+            try:
+                self.unbind_all("<MouseWheel>")
+            except tk.TclError:
+                pass
+        super().destroy()
 
     def cancel(self):
         self.result = None
@@ -176,7 +236,7 @@ class SoldierDialog(BaseDialog):
         if tactical and not row.is_alien:
             subtitle += "\n" + T(
                 "En partidas tácticas, los nombres deben conservar la longitud.")
-        super().__init__(parent, title, subtitle)
+        super().__init__(parent, title, subtitle, scrollable=True)
         self.save = save
         self.row = row
         self.loc = loc

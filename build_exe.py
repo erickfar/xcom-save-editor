@@ -64,8 +64,9 @@ def main() -> int:
     print(f"\nListo: {out}")
     if not onefile:
         # Ship the documentation next to the executable.
-        for name in ("README.md", "README.es.md", "LEEME.md", "CHANGELOG.md",
-                     "LICENSE", "NOTICE"):
+        for name in ("README.md", "README.es.md", "README.ru.md",
+                     "README.de.md", "README.pl.md", "README.fr.md",
+                     "LEEME.md", "CHANGELOG.md", "LICENSE", "NOTICE"):
             src = os.path.join(ROOT, name)
             if os.path.isfile(src):
                 shutil.copy2(src, os.path.join(DIST, NAME, name))

@@ -1,6 +1,6 @@
 # XCOM Save Editor
 
-**English** | [Español](README.es.md)
+**English** | [Español](README.es.md) | [Русский](README.ru.md) | [Deutsch](README.de.md) | [Polski](README.pl.md) | [Français](README.fr.md)
 
 A graphical save editor for **XCOM: Enemy Unknown** and **XCOM: Enemy Within**
 (PC). It is a fork of [tracktwo/xcomsave](https://github.com/tracktwo/xcomsave):
@@ -43,8 +43,9 @@ written in Python/Tkinter.
   dedicated view. Includes contextual help.
 - **Safe saving**: automatic backup, atomic write, CRC rebuild and re-read
   verification before replacing the file.
-- Dark **Spanish/English UI** with a live language selector and saved
-  preference. No third-party Python runtime dependencies (Tkinter only).
+- Dark **Spanish/English/Russian/German/Polish/French UI** with a live
+  language selector and saved preference. No third-party Python runtime
+  dependencies (Tkinter only).
 
 ## Quick start
 
@@ -57,8 +58,9 @@ written in Python/Tkinter.
      followed.
 4. Select a save, edit what you need and press **Save changes**.
 5. A backup is created under `backups\<timestamp>\` before overwriting.
-6. The header selector switches between **Español** and **English**; the
-   preference is saved for the next run.
+6. The header selector switches between **Español**, **English**, **Русский**,
+   **Deutsch**, **Polski** and **Français**; the preference is saved for the next
+   run.
 
 You can also pick the folder manually with **Choose folder…**.
 
@@ -187,4 +189,4 @@ included. See [docs/AVISO-LEGAL.md](docs/AVISO-LEGAL.md).
 
 ---
 
-[Leer en español](README.es.md)
+[Español](README.es.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Polski](README.pl.md) · [Français](README.fr.md)

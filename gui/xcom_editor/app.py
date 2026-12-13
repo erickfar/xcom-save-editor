@@ -193,9 +193,9 @@ class XcomEditor(tk.Tk):
         self.save_tree.heading("desc", text=T("Descripción"),
                                command=lambda: self._sort_save_list("desc"))
         self.save_tree.column("#0", width=38, stretch=False, anchor="center")
-        self.save_tree.column("tipo", width=58, stretch=False, anchor="center")
+        self.save_tree.column("tipo", width=104, stretch=False, anchor="center")
         self.save_tree.column("fecha", width=102, stretch=False)
-        self.save_tree.column("desc", width=214, stretch=True)
+        self.save_tree.column("desc", width=168, stretch=True)
         self.save_tree.tag_configure("tactical", foreground=AMBER)
         self.save_tree.tag_configure("geo", foreground=ACCENT)
         self.save_tree.tag_configure("error", foreground=DANGER)

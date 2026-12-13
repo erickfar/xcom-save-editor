@@ -87,20 +87,32 @@ El resultado se copia a `gui/native/xcom_lzo.dll`. `lzo.py` lo busca en:
 ## Idiomas
 
 La interfaz usa `gui/xcom_editor/i18n.py`. Las cadenas en español son las claves
-y el diccionario `EN` contiene su traducción. El selector de la cabecera cambia
-el idioma en caliente, reconstruye la ventana y guarda la preferencia en
+y el diccionario `EN` contiene la versión inglesa. Los idiomas adicionales viven
+en `gui/xcom_editor/locales/`:
+
+- `ru.py` — ruso
+- `de.py` — alemán
+- `pl.py` — polaco
+- `fr.py` — francés
+
+Cada tabla se indexa por la cadena **inglesa** (`EN`), lo que permite reutilizar
+la misma traducción para varias claves en español y mantener el inglés como
+fallback. El selector de la cabecera cambia el idioma en caliente, reconstruye la
+ventana y guarda la preferencia en
 `%LOCALAPPDATA%\XCOM Save Editor\settings.json`.
 
 Para forzar un idioma en pruebas:
 
 ```bash
-set XCOM_EDITOR_LANG=en
+set XCOM_EDITOR_LANG=ru
 python gui/run_editor.py
 ```
 
+Códigos disponibles: `es`, `en`, `ru`, `de`, `pl`, `fr`.
+
 Los nombres de rangos, clases, países y objetos se leen de la instalación del
 juego en el idioma de la interfaz (`INT` para inglés); si no existe, se usan
-resúmenes genéricos.
+resúmenes genéricos. No se incluyen textos del juego en el repositorio.
 
 ## Añadir un campo a una vista
 

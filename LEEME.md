@@ -12,12 +12,17 @@ XCOM Save Editor\
 │   ├── assets\                icono (PNG/ICO)
 │   ├── native\                xcom_lzo.dll + código fuente + build_native.bat
 │   └── xcom_editor\           núcleo y ventana
+│       └── locales\           traducciones ru/de/pl/fr
 ├── tests\                     pruebas del núcleo
 ├── docs\                      documentación técnica y legal
 ├── build_exe.py               empaquetado PyInstaller
 ├── build_exe.bat              atajo para Windows
 ├── README.md                  presentación principal (inglés)
 ├── README.es.md               presentación en español
+├── README.ru.md               presentación en ruso
+├── README.de.md               presentación en alemán
+├── README.pl.md               presentación en polaco
+├── README.fr.md               presentación en francés
 ├── LICENSE                    GPL-2.0
 └── xcomsave (raíz)            código C++ original del fork
 ```

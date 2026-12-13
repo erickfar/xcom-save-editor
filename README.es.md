@@ -1,6 +1,6 @@
 # XCOM Save Editor
 
-[English](README.md) | **Español**
+[English](README.md) | **Español** | [Русский](README.ru.md) | [Deutsch](README.de.md) | [Polski](README.pl.md) | [Français](README.fr.md)
 
 Editor gráfico de partidas para **XCOM: Enemy Unknown** y **XCOM: Enemy Within**
 (versiones de PC). Es un fork del proyecto [xcomsave](https://github.com/tracktwo/xcomsave)
@@ -47,8 +47,9 @@ para usarse sin editar JSON a mano.
   no tienen una vista propia. Incluye ayuda contextual.
 - **Guardado seguro**: copia de seguridad automática, escritura atómica,
   recálculo de CRC y verificación releyendo el archivo antes de sustituirlo.
-- Interfaz oscura en **español e inglés**, con selector de idioma y preferencia
-  guardada. Sin dependencias externas de Python (Tkinter).
+- Interfaz oscura en **español, inglés, ruso, alemán, polaco y francés**, con
+  selector de idioma y preferencia guardada. Sin dependencias externas de Python
+  (Tkinter).
 
 ## Uso rápido
 
@@ -60,8 +61,9 @@ para usarse sin editar JSON a mano.
    - Si usas OneDrive o moviste Documentos, la app sigue la ruta real.
 4. Selecciona una partida, edita lo que necesites y pulsa **Guardar cambios**.
 5. Antes de sobrescribir se crea una copia en `backups\<fecha>\`.
-6. El selector de la cabecera cambia entre **Español** e **English**; la
-   preferencia se guarda para la próxima ejecución.
+6. El selector de la cabecera cambia entre **Español**, **English**, **Русский**,
+   **Deutsch**, **Polski** y **Français**; la preferencia se guarda para la
+   próxima ejecución.
 
 También puedes elegir la carpeta a mano con **Elegir carpeta…**.
 
@@ -174,7 +176,8 @@ activan si existe la carpeta de guardado (o con `XCOM_SAVE_DIR`).
 - La sección táctica desconocida no se edita; solo se conserva.
 - No se incluyen nombres de objetos del juego: se leen de la instalación local
   cuando está disponible. Si no se encuentra el juego, se muestran identificadores.
-- El selector de idioma cambia la interfaz al instante (español/inglés).
+- El selector de idioma cambia la interfaz al instante (español, inglés, ruso,
+  alemán, polaco y francés).
 - El catálogo de equipo se calibró con partidas de Enemy Unknown. En Enemy
   Within algunos identificadores de objeto pueden variar.
 - Los nombres de unidades alienígenas se muestran a partir del identificador de
@@ -192,4 +195,4 @@ del juego. Consulta [docs/AVISO-LEGAL.md](docs/AVISO-LEGAL.md).
 
 ---
 
-[Read in English](README.md)
+[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Polski](README.pl.md) · [Français](README.fr.md)

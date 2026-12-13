@@ -11,10 +11,19 @@ import locale
 import os
 import tempfile
 
+from .locales import de, fr, pl, ru
+
 __all__ = ["LANGUAGES", "LANG", "tr", "set_language", "load_language",
            "save_language", "language_name"]
 
-LANGUAGES = {"es": "Español", "en": "English"}
+LANGUAGES = {
+    "es": "Español",
+    "en": "English",
+    "ru": "Русский",
+    "de": "Deutsch",
+    "pl": "Polski",
+    "fr": "Français",
+}
 LANG = "es"
 
 
@@ -48,7 +57,8 @@ def load_language() -> str:
         system = locale.getdefaultlocale()[0] or ""
     except Exception:
         system = ""
-    return "es" if system.lower().startswith("es") else "en"
+    prefix = system.lower().replace("_", "-").split("-", 1)[0]
+    return prefix if prefix in LANGUAGES else "en"
 
 
 def save_language(code: str):
@@ -75,7 +85,14 @@ def set_language(code: str):
 
 
 def tr(text: str, **kwargs) -> str:
-    value = EN.get(text, text) if LANG == "en" else text
+    if LANG == "es":
+        value = text
+    else:
+        english = EN.get(text, text)
+        if LANG == "en":
+            value = english
+        else:
+            value = TABLES.get(LANG, {}).get(english, english)
     if kwargs:
         try:
             value = value.format(**kwargs)
@@ -321,6 +338,7 @@ EN = {
     "Cargada {name}: {game}, {kind}, {actors} actores, {checkpoints} checkpoints.":
         "Loaded {name}: {game}, {kind}, {actors} actors, {checkpoints} checkpoints.",
     "Error al cargar {name}": "Error loading {name}",
+    "Error al cargar {name}: {error}": "Error loading {name}: {error}",
     "No se pudo cargar la partida": "Could not load the save",
     "Cambios sin guardar": "Unsaved changes",
     "Hay cambios sin guardar. ¿Descartarlos y cargar otra partida?":
@@ -391,4 +409,12 @@ EN = {
     "No se puede reconstruir una partida táctica con cambios de tamaño; usa valores del mismo tamaño.":
         "A tactical save cannot be rebuilt with size-changing edits; use "
         "same-size values.",
+}
+
+TABLES = {
+    "en": EN,
+    "ru": ru.TABLE,
+    "de": de.TABLE,
+    "pl": pl.TABLE,
+    "fr": fr.TABLE,
 }
