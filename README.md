@@ -37,7 +37,8 @@ written in Python/Tkinter.
   kills and missions. The editor also shows the class **ability tree by rank**,
   with one choice per rank and additional abilities preserved.
 - **Base**: research, foundry and construction projects, with state and hours;
-  double-click to toggle research/foundry progress or edit remaining hours.
+  only the hours of active projects are editable, while completed states remain
+  read-only so dependencies stay intact.
 - **Tactical units**: soldiers and aliens, base/effective HP, aim, will, rank
   and XP.
 - **Items**: inventory with names read from the local game and editable counts.

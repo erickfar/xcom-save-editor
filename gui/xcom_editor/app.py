@@ -355,9 +355,9 @@ class XcomEditor(tk.Tk):
                                "de la partida."),
                  bg=BG, fg=MUTED, font=font(8), anchor="w", justify="left",
                  wraplength=700).pack(fill="x", pady=(2, 4))
-        tk.Label(intro, text=T("Experimental: desbloquear una tecnología no "
-                               "añade automáticamente sus dependencias. Haz una "
-                               "copia antes de probar."),
+        tk.Label(intro, text=T("Los estados completados son de solo lectura "
+                               "para no romper dependencias. Solo se editan las "
+                               "horas de proyectos activos."),
                  bg=BG, fg=AMBER, font=font(8), anchor="w", justify="left",
                  wraplength=700).pack(fill="x", pady=(0, 8))
         self.base_notebook = ttk.Notebook(self.tab_base)
@@ -369,12 +369,11 @@ class XcomEditor(tk.Tk):
         self.base_notebook.add(foundry, text=T("Forja"))
         self.base_notebook.add(construction, text=T("Construcción"))
         self._base_hint(research, T(
-            "Doble clic en una tecnología para marcarla como investigada o "
-            "pendiente. La fila «En curso» muestra las horas restantes; doble "
-            "clic para cambiarlas."))
+            "La fila «En curso» muestra las horas restantes; doble clic para "
+            "cambiarlas. Las tecnologías completadas son de solo lectura."))
         self._base_hint(foundry, T(
-            "Doble clic en un proyecto completado para cambiar el historial; "
-            "en uno activo, edita las horas restantes."))
+            "Solo el proyecto activo permite editar horas; el historial de "
+            "proyectos completados es de solo lectura."))
         self._base_hint(construction, T(
             "Proyectos de instalaciones y objetos en curso. Doble clic para "
             "editar las horas restantes."))
@@ -401,15 +400,17 @@ class XcomEditor(tk.Tk):
     def _show_base_help(self):
         messagebox.showinfo(T("Cómo funciona Base"), T(
             "Investigación: la lista muestra tecnologías investigadas, "
-            "pendientes y la investigación en curso. Doble clic para cambiar "
-            "el estado; en la investigación actual puedes editar las horas "
-            "restantes.\n\n"
+            "pendientes y la investigación en curso. Solo puedes editar las "
+            "horas del proyecto actual; los estados completados son de solo "
+            "lectura para no romper sus dependencias.\n\n"
             "Forja: «Completado» indica que el proyecto está en el historial. "
-            "«En curso» muestra las horas restantes del proyecto activo.\n\n"
+            "Solo el proyecto activo permite editar las horas restantes.\n\n"
             "Construcción: instalaciones y objetos que se están produciendo, "
             "con sus horas restantes.\n\n"
-            "Los cambios no recalculan dependencias, recursos ni la cola de "
-            "proyectos. Haz una copia de la partida antes de probar.",
+            "Adelantar las horas de un proyecto ya iniciado no inventa "
+            "recursos ni salta requisitos; el juego aplica las recompensas y "
+            "desbloqueos cuando el proyecto termina. Haz una copia antes de "
+            "probar.",
             parent=self))
 
     def _refresh_base(self):
@@ -452,15 +453,14 @@ class XcomEditor(tk.Tk):
         if not selection or self.save is None:
             return
         row = self.base.research[int(selection[0].split("-", 1)[1])]
-        if row.current and row.hours_prop is not None:
-            value = ValueDialog.ask_int(self, T("Horas restantes"),
-                                        row.name, row.hours, 0, 1_000_000)
-            if value is None:
-                return
-            saver.set_int(self.save, row.hours_prop, value)
-        elif row.element is not None:
-            saver.set_array_int(self.save, row.element,
-                                0 if row.researched else 1)
+        if not row.current or row.hours_prop is None:
+            self.var_status.set(T("Solo se puede editar la investigación actual."))
+            return
+        value = ValueDialog.ask_int(self, T("Horas restantes"),
+                                    row.name, row.hours, 0, 1_000_000)
+        if value is None:
+            return
+        saver.set_int(self.save, row.hours_prop, value)
         self._after_edit()
 
     def _edit_foundry(self):
@@ -468,15 +468,14 @@ class XcomEditor(tk.Tk):
         if not selection or self.save is None:
             return
         row = self.base.foundry[int(selection[0].split("-", 1)[1])]
-        if row.active and row.hours_prop is not None:
-            value = ValueDialog.ask_int(self, T("Horas restantes"),
-                                        row.name, row.hours, 0, 1_000_000)
-            if value is None:
-                return
-            saver.set_int(self.save, row.hours_prop, value)
-        elif row.history_element is not None:
-            saver.set_array_int(self.save, row.history_element,
-                                0 if row.completed else 1)
+        if not row.active or row.hours_prop is None:
+            self.var_status.set(T("Solo se editan las horas de proyectos activos."))
+            return
+        value = ValueDialog.ask_int(self, T("Horas restantes"),
+                                    row.name, row.hours, 0, 1_000_000)
+        if value is None:
+            return
+        saver.set_int(self.save, row.hours_prop, value)
         self._after_edit()
 
     def _edit_construction(self):

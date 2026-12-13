@@ -39,8 +39,9 @@ para usarse sin editar JSON a mano.
 - **Soldados**: nombre, apodo, rango, clase, estado, PV, puntería, voluntad, XP,
   bajas y misiones. Incluye el **árbol de habilidades por clase y rango**, con
   una elección por rango y conservación de habilidades adicionales.
-- **Base**: investigación, forja y construcción, con estado y horas; doble clic
-  para cambiar el estado o editar las horas restantes.
+- **Base**: investigación, forja y construcción, con estado y horas; solo se
+  editan las horas de proyectos activos, y los estados completados quedan en
+  solo lectura para no romper dependencias.
 - **Unidades tácticas**: soldados y alienígenas, PV base, PV actuales, puntería,
   voluntad, rango y XP.
 - **Objetos**: inventario con nombres leídos de la instalación del juego y

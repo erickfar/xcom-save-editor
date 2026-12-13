@@ -135,10 +135,12 @@ Mayhem = 94) se verificaron con soldados reales de la partida de prueba.
 - `XGFacility_Engineering.m_arrFoundryHistory` y `m_arrFoundryProjects`;
 - `m_arrFacilityProjects`, `m_arrItemProjects` y `XGBase.m_arrFacilities`.
 
-Las vistas permiten alternar flags de investigación/forja y editar horas
-restantes. Los arrays son de tamaño fijo, así que se parchean en el lugar; no se
-añaden ni eliminan proyectos. Desbloquear una tecnología no reconstruye sus
-dependencias, por eso la pestaña avisa de que es experimental.
+Las vistas permiten editar las horas restantes de proyectos activos. Los flags
+de tecnologías ya investigadas y el historial de la forja son de solo lectura:
+cambiarlos directamente no reconstruye dependencias, desbloqueos ni recursos.
+Los arrays son de tamaño fijo, así que se parchean en el lugar; no se añaden ni
+eliminan proyectos. El juego aplica recompensas y desbloqueos cuando termina el
+proyecto activo.
 
 Al editar arrays numéricos usa `saver.set_array_int`; el parser calcula el
 desplazamiento de cada `ArrayElement` desde el inicio real del array.

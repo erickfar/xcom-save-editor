@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.1 — 2026-12-12
+
+### Cambiado
+
+- El panel de descripción de habilidades tiene altura fija: ya no desplaza el
+  diálogo al pasar el cursor.
+- En Base, los estados completados son de solo lectura; solo se editan las horas
+  de proyectos activos para no romper dependencias, recursos ni la cola.
+- Añadidas explicaciones por pestaña y un botón «¿Qué es esto?».
+
 ## 0.5.0 — 2026-12-12
 
 ### Añadido
@@ -7,8 +17,8 @@
 - Árbol de habilidades por clase y rango en el diálogo de soldados, con una
   elección por rango y conservación de habilidades adicionales (genes, MEC,
   oficial).
-- Pestaña **Base** con investigación, forja y construcción: estados, horas y
-  edición mediante doble clic.
+- Pestaña **Base** con investigación, forja y construcción: estados y horas de
+  proyectos activos; los estados completados son de solo lectura.
 - Nombres de tecnologías, proyectos de forja e instalaciones leídos de la
   instalación del juego.
 

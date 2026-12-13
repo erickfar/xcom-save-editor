@@ -423,9 +423,12 @@ class SoldierDialog(BaseDialog):
                     variable=var, style="TCheckbutton").pack(
                     anchor="w", padx=18, pady=1)
 
-        tk.Label(parent, textvariable=self.perk_help_var, bg=BG, fg=MUTED,
-                 font=font(8), anchor="w", justify="left", wraplength=300,
-                 relief="flat").pack(fill="x", padx=10, pady=(8, 10))
+        help_box = tk.Frame(parent, bg=SURFACE_2, height=104, width=310)
+        help_box.pack(fill="x", padx=10, pady=(8, 10))
+        help_box.pack_propagate(False)
+        tk.Label(help_box, textvariable=self.perk_help_var, bg=SURFACE_2,
+                 fg=MUTED, font=font(8), anchor="nw", justify="left",
+                 wraplength=292).pack(fill="both", expand=True, padx=8, pady=6)
         initial = next((pid for _rank, choices in class_tree
                         for pid in choices if pid in selected), None)
         if initial is not None:

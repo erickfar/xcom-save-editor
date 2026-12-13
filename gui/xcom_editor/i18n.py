@@ -163,6 +163,30 @@ EN = {
     "Experimental: desbloquear una tecnología no añade automáticamente sus dependencias. Haz una copia antes de probar.":
         "Experimental: unlocking a technology does not automatically add its "
         "dependencies. Make a copy before testing.",
+    "Los estados completados son de solo lectura para no romper dependencias. Solo se editan las horas de proyectos activos.":
+        "Completed states are read-only to avoid breaking dependencies. Only "
+        "the hours of active projects can be edited.",
+    "La fila «En curso» muestra las horas restantes; doble clic para cambiarlas. Las tecnologías completadas son de solo lectura.":
+        "The “In progress” row shows the remaining hours; double-click to "
+        "change them. Researched technologies are read-only.",
+    "Solo el proyecto activo permite editar horas; el historial de proyectos completados es de solo lectura.":
+        "Only the active project allows editing hours; completed project "
+        "history is read-only.",
+    "Solo se puede editar la investigación actual.":
+        "Only the current research project can be edited.",
+    "Solo se editan las horas de proyectos activos.":
+        "Only the hours of active projects can be edited.",
+    "Investigación: la lista muestra tecnologías investigadas, pendientes y la investigación en curso. Solo puedes editar las horas del proyecto actual; los estados completados son de solo lectura para no romper sus dependencias.\n\nForja: «Completado» indica que el proyecto está en el historial. Solo el proyecto activo permite editar las horas restantes.\n\nConstrucción: instalaciones y objetos que se están produciendo, con sus horas restantes.\n\nAdelantar las horas de un proyecto ya iniciado no inventa recursos ni salta requisitos; el juego aplica las recompensas y desbloqueos cuando el proyecto termina. Haz una copia antes de probar.":
+        "Research: the list shows researched and pending technologies, plus "
+        "the current project. You can only edit the current project's hours; "
+        "completed states are read-only so their dependencies stay intact.\n\n"
+        "Foundry: “Completed” means the project is in the history. Only the "
+        "active project allows editing the remaining hours.\n\n"
+        "Construction: facilities and items currently in production, with "
+        "their remaining hours.\n\n"
+        "Advancing the hours of a project that was already started does not "
+        "invent resources or skip requirements; the game applies rewards and "
+        "unlocks when the project finishes. Make a copy before testing.",
     "¿Qué es esto?": "What is this?",
     "Cómo funciona Base": "How the Base tab works",
     "Doble clic en una tecnología para marcarla como investigada o pendiente. La fila «En curso» muestra las horas restantes; doble clic para cambiarlas.":
