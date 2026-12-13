@@ -456,11 +456,25 @@ EN = {
     "No se pudo cargar la partida": "Could not load the save",
 
     # About
-    "Editor de partidas para XCOM: Enemy Unknown / Enemy Within.\nBasado en la librería xcomsave de tracktwo (GPL-2.0).\n\nSoporta partidas de geoscape y tácticas (en misión).\nLos datos del juego se leen de la instalación local; no se incluyen.":
+    "Editor de partidas para XCOM: Enemy Unknown / Enemy Within.\nBasado en la librería xcomsave de tracktwo (GPL-2.0).\n\nSoporta partidas de geoscape y tácticas (en misión).\nLos datos del juego se leen de la instalación local; no se incluyen.\n\nLa aplicación es gratuita. Si te resulta útil, puedes apoyar su desarrollo desde el botón «Apoyar».":
         "Save editor for XCOM: Enemy Unknown / Enemy Within.\nBased on "
         "tracktwo's xcomsave library (GPL-2.0).\n\nSupports geoscape and "
         "tactical (mid-mission) saves.\nGame data is read from the local "
-        "installation; it is not bundled.",
+        "installation; it is not bundled.\n\nThe application is free. If you "
+        "find it useful, you can support its development with the “Support” button.",
+    "Apoyar": "Support",
+    "Apoyar el proyecto": "Support the project",
+    "Donación voluntaria": "Optional donation",
+    "Esta aplicación es gratuita y seguirá siendo libre. Si te resulta útil, puedes apoyar su desarrollo para seguir mejorando el editor y crear nuevas herramientas.":
+        "This application is free and will remain free. If you find it useful, "
+        "you can support its development so the editor keeps improving and new "
+        "tools can be built.",
+    "Las donaciones son opcionales y no desbloquean funciones.":
+        "Donations are optional and do not unlock features.",
+    "Gracias por usar el editor.": "Thank you for using the editor.",
+    "Ahora no": "Not now",
+    "Donar con PayPal": "Donate with PayPal",
+    "No se pudo abrir PayPal": "Could not open PayPal",
 
     # Paths / errors
     "no parece una partida XCOM": "does not look like an XCOM save",

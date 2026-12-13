@@ -183,6 +183,16 @@ exists (or `XCOM_SAVE_DIR` is set).
 - Alien unit names come from the class identifier stored in the save, not from
   game text.
 
+## Support
+
+This editor is free software and will remain free. If it is useful to you, you
+can support its development with an optional PayPal donation:
+
+<https://www.paypal.com/donate/?hosted_button_id=A3CCNXTVYHUR2>
+
+Donations are voluntary and do not unlock features. They help fund maintenance,
+new editor improvements and other tools.
+
 ## Credits and licence
 
 - [tracktwo/xcomsave](https://github.com/tracktwo/xcomsave) and contributors:

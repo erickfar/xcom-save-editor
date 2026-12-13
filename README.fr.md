@@ -193,6 +193,14 @@ sauvegardes réelles s'exécutent quand le dossier de sauvegardes existe (ou si
 - Les noms des unités aliens proviennent de l'identifiant de classe stocké dans
   la sauvegarde, et non des textes du jeu.
 
+## Soutenir le projet
+
+L'éditeur est gratuit et le restera. S'il vous est utile, vous pouvez soutenir son développement par un don facultatif via PayPal :
+
+<https://www.paypal.com/donate/?hosted_button_id=A3CCNXTVYHUR2>
+
+Les dons sont facultatifs et ne débloquent aucune fonctionnalité. Ils aident à financer la maintenance, les améliorations de l’éditeur et d’autres outils.
+
 ## Crédits et licence
 
 - [tracktwo/xcomsave](https://github.com/tracktwo/xcomsave) et ses contributeurs :

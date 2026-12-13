@@ -181,6 +181,14 @@ Spielstandordner existiert (oder `XCOM_SAVE_DIR` gesetzt ist).
 - Alien-Einheitsnamen stammen aus dem im Spielstand gespeicherten Klassenbezeichner, nicht
   aus Spieltexten.
 
+## Projekt unterstützen
+
+Der Editor ist kostenlos und bleibt kostenlos. Wenn er dir hilft, kannst du die Entwicklung mit einer freiwilligen PayPal-Spende unterstützen:
+
+<https://www.paypal.com/donate/?hosted_button_id=A3CCNXTVYHUR2>
+
+Spenden sind freiwillig und schalten keine Funktionen frei. Sie helfen bei Wartung, Verbesserungen und weiteren Werkzeugen.
+
 ## Danksagung und Lizenz
 
 - [tracktwo/xcomsave](https://github.com/tracktwo/xcomsave) und Mitwirkende:

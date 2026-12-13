@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.2 — 2026-12-12
+
+### Añadido
+
+- Botón discreto **Apoyar** en la cabecera y diálogo de donación voluntaria por
+  PayPal, sin ventanas automáticas al iniciar.
+- Enlace de donación en los READMEs, indicando que la aplicación es gratuita y
+  que las donaciones no desbloquean funciones.
+
 ## 0.5.1 — 2026-12-12
 
 ### Cambiado

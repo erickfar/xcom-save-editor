@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import tkinter as tk
-from tkinter import ttk
+import webbrowser
+from tkinter import messagebox, ttk
 from typing import Callable, Optional
 
 from . import i18n, saver
+from .donation import DONATION_URL
 from .equipment import EQUIP_NONE, ItemCatalog, read_inventory
 from .model import Property, SaveFile, XString
 from .perks import CLASS_TREES, perk_description, perk_name, read_perks, tree_ids
@@ -17,7 +19,7 @@ from .theme import (
 
 __all__ = [
     "ValueDialog", "SoldierDialog", "ItemDialog", "CountryDialog",
-    "PropertyDialog",
+    "PropertyDialog", "DonationDialog",
 ]
 
 
@@ -160,6 +162,70 @@ class BaseDialog(tk.Toplevel):
             tk.Label(parent, text=hint, bg=BG, fg=MUTED, font=font(8),
                      anchor="w").grid(row=row + 1, column=1, sticky="w", pady=(0, 2))
         return widget
+
+
+class DonationDialog(tk.Toplevel):
+    """Small, optional donation prompt; never shown automatically."""
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.configure(bg=BG)
+        self.title(T("Apoyar el proyecto"))
+        self.resizable(False, False)
+        self.transient(parent)
+
+        head = tk.Frame(self, bg=SURFACE, padx=20, pady=16)
+        head.pack(fill="x")
+        tk.Label(head, text=T("Apoyar el proyecto"), bg=SURFACE, fg=FG,
+                 font=font(14, "bold"), anchor="w").pack(fill="x")
+        tk.Label(head, text=T("Donación voluntaria"), bg=SURFACE, fg=ACCENT,
+                 font=font(9), anchor="w").pack(fill="x", pady=(3, 0))
+
+        body = tk.Frame(self, bg=BG, padx=20, pady=16)
+        body.pack(fill="both", expand=True)
+        tk.Label(
+            body,
+            text=T("Esta aplicación es gratuita y seguirá siendo libre. Si te "
+                   "resulta útil, puedes apoyar su desarrollo para seguir "
+                   "mejorando el editor y crear nuevas herramientas."),
+            bg=BG, fg=FG, font=font(9), anchor="w", justify="left",
+            wraplength=430,
+        ).pack(fill="x")
+        tk.Label(
+            body,
+            text=T("Las donaciones son opcionales y no desbloquean funciones."),
+            bg=BG, fg=MUTED, font=font(8), anchor="w", justify="left",
+            wraplength=430,
+        ).pack(fill="x", pady=(8, 0))
+        tk.Label(body, text=T("Gracias por usar el editor."), bg=BG, fg=MUTED,
+                 font=font(8), anchor="w").pack(fill="x", pady=(10, 0))
+
+        footer = tk.Frame(self, bg=BG, padx=20, pady=12)
+        footer.pack(fill="x")
+        ttk.Button(footer, text=T("Ahora no"), style="TButton",
+                   command=self.destroy).pack(side="right", padx=(8, 0))
+        ttk.Button(footer, text=T("Donar con PayPal"), style="Accent.TButton",
+                   command=self._donate).pack(side="right")
+
+        self.bind("<Escape>", lambda e: self.destroy())
+        self.protocol("WM_DELETE_WINDOW", self.destroy)
+        self.attributes("-topmost", True)
+        self.after(10, self._show)
+
+    def _show(self):
+        center(self, self.master)
+        self.grab_set()
+        self.focus_force()
+
+    def _donate(self):
+        try:
+            if not webbrowser.open(DONATION_URL):
+                raise RuntimeError("no browser")
+        except Exception:
+            messagebox.showerror(T("No se pudo abrir PayPal"),
+                                 DONATION_URL, parent=self)
+            return
+        self.destroy()
 
 
 class ValueDialog(BaseDialog):

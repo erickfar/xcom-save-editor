@@ -189,6 +189,16 @@ activan si existe la carpeta de guardado (o con `XCOM_SAVE_DIR`).
 - Los nombres de unidades alienígenas se muestran a partir del identificador de
   clase guardado en la partida, no de textos del juego.
 
+## Apoyar el proyecto
+
+Este editor es software libre y seguirá siéndolo. Si te resulta útil, puedes
+apoyar su desarrollo con una donación voluntaria por PayPal:
+
+<https://www.paypal.com/donate/?hosted_button_id=A3CCNXTVYHUR2>
+
+Las donaciones son opcionales y no desbloquean funciones. Ayudan a financiar el
+mantenimiento, nuevas mejoras del editor y otras herramientas.
+
 ## Créditos y licencia
 
 - [tracktwo/xcomsave](https://github.com/tracktwo/xcomsave) y sus colaboradores:

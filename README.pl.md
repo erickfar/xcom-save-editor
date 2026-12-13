@@ -184,6 +184,14 @@ uruchamiają się, gdy istnieje folder zapisów (lub gdy ustawiono `XCOM_SAVE_DI
 - Nazwy jednostek obcych pochodzą z identyfikatora klasy zapisanego w zapisie,
   a nie z tekstów gry.
 
+## Wesprzyj projekt
+
+Edytor jest bezpłatny i taki pozostanie. Jeśli jest przydatny, możesz wesprzeć rozwój dobrowolną darowizną przez PayPal:
+
+<https://www.paypal.com/donate/?hosted_button_id=A3CCNXTVYHUR2>
+
+Darowizny są dobrowolne i nie odblokowują funkcji. Pomagają finansować utrzymanie, ulepszenia edytora i inne narzędzia.
+
 ## Podziękowania i licencja
 
 - [tracktwo/xcomsave](https://github.com/tracktwo/xcomsave) i współtwórcy:

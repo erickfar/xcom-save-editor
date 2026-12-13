@@ -22,7 +22,10 @@ from .sections import (
     CountryRow, ItemRow, SoldierRow, UnitRow, build_summary, countries,
     storage_items, strategy_soldiers, tactical_units,
 )
-from .dialogs import CountryDialog, ItemDialog, PropertyDialog, SoldierDialog, ValueDialog
+from .dialogs import (
+    CountryDialog, DonationDialog, ItemDialog, PropertyDialog, SoldierDialog,
+    ValueDialog,
+)
 from .theme import (
     ACCENT, ACCENT_DARK, AMBER, BG, BORDER, DANGER, FAINT, FG, INFO, MUTED,
     SELECT, SURFACE, SURFACE_2, SURFACE_3, apply_theme, card, font, make_logo,
@@ -135,6 +138,8 @@ class XcomEditor(tk.Tk):
                    command=self.open_folder).pack(side="left", padx=4)
         ttk.Button(right, text=T("Actualizar"), style="Ghost.TButton",
                    command=self.reload_saves).pack(side="left", padx=4)
+        ttk.Button(right, text=T("Apoyar"), style="Ghost.TButton",
+                   command=self.show_donation).pack(side="left", padx=(4, 0))
         ttk.Button(right, text=T("Acerca de"), style="Ghost.TButton",
                    command=self.about).pack(side="left", padx=(4, 0))
 
@@ -1547,6 +1552,10 @@ class XcomEditor(tk.Tk):
         except Exception as exc:
             messagebox.showerror(T("No se pudo abrir la carpeta"), str(exc), parent=self)
 
+    def show_donation(self):
+        dlg = DonationDialog(self)
+        self.wait_window(dlg)
+
     def about(self):
         messagebox.showinfo(
             T("Acerca de"),
@@ -1554,7 +1563,9 @@ class XcomEditor(tk.Tk):
                 "Editor de partidas para XCOM: Enemy Unknown / Enemy Within.\n"
                 "Basado en la librería xcomsave de tracktwo (GPL-2.0).\n\n"
                 "Soporta partidas de geoscape y tácticas (en misión).\n"
-                "Los datos del juego se leen de la instalación local; no se incluyen."
+                "Los datos del juego se leen de la instalación local; no se incluyen.\n\n"
+                "La aplicación es gratuita. Si te resulta útil, puedes apoyar su "
+                "desarrollo desde el botón «Apoyar»."
             ),
             parent=self,
         )
