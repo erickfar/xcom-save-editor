@@ -5,6 +5,10 @@ Descargas: <https://github.com/erickfar/xcom-save-editor/releases>
 
 Todo lo necesario para usar, compilar y publicar el editor está aquí.
 
+La aplicación es gratuita. Si te resulta útil, puedes apoyar su desarrollo con una
+donación voluntaria: <https://www.paypal.com/donate/?hosted_button_id=A3CCNXTVYHUR2>.
+Las donaciones no desbloquean funciones.
+
 ```
 XCOM Save Editor\
 ├── gui\                       aplicación Python + recursos
@@ -12,7 +16,12 @@ XCOM Save Editor\
 │   ├── assets\                icono (PNG/ICO)
 │   ├── native\                xcom_lzo.dll + código fuente + build_native.bat
 │   └── xcom_editor\           núcleo y ventana
+│       ├── base_data.py       investigación, forja y construcción
+│       ├── hangar_data.py     naves y Skyranger
+│       ├── perks.py           árboles de habilidades
+│       ├── donation.py        enlace de apoyo
 │       └── locales\           traducciones ru/de/pl/fr
+├── .github\FUNDING.yml        enlace de apoyo para el botón Sponsor
 ├── tests\                     pruebas del núcleo
 ├── docs\                      documentación técnica y legal
 ├── build_exe.py               empaquetado PyInstaller

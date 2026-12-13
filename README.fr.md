@@ -40,10 +40,16 @@ graphique sont écrits en Python/Tkinter.
 - **Résumé** avec fonds, scientifiques, ingénieurs, soldats, satellites et
   panique.
 - **Soldats** : nom, surnom, grade, classe, état, PV de base, visée, volonté, XP,
-  éliminations et missions.
-- **Compétences** : arbre de classe par grade, une compétence par grade ; les
+  éliminations et missions. La liste est triée par puissance ; les blessés, MIA et
+  KIA sont masqués par défaut.
+- **Compétences** : arbre de classe par grade, une compétence par grade ; les grades
+  supérieurs sont verrouillés et une classe peut être assignée à une recrue. Les
   compétences supplémentaires sont conservées.
-- **Base** : recherche, fonderie et construction ; état et heures restantes.
+- **Base** : uniquement les recherches, projets de fonderie et constructions en
+  cours ; la recherche actuelle est marquée « En cours de recherche » et seules ses
+  heures sont modifiables.
+- **Hangar** : intercepteurs et Firestorms avec indicatif, type, état, PV, arme et
+  résumé du Skyranger ; indicatif, PV et arme sont modifiables.
 - **Unités tactiques** : soldats et aliens, PV de base/effectifs, visée, volonté,
   grade et XP.
 - **Objets** : inventaire avec les noms lus depuis le jeu local et des quantités

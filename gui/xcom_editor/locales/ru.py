@@ -296,5 +296,6 @@ TABLE = {
   "Hours in repair: {value}": "Часов в ремонте: {value}",
   "Skyranger: {missions} missions · {upgrades} upgrades · {capacity} slots": "Skyranger: {missions} миссий · {upgrades} улучшений · {capacity} мест",
   "Only aircraft and their assigned weapon are edited here; global upgrades belong to the foundry.": "Здесь редактируются только самолёты и их оружие; глобальные улучшения относятся к фондри.",
-  "There are no aircraft in the hangar.": "В ангаре нет самолётов."
+  "There are no aircraft in the hangar.": "В ангаре нет самолётов.",
+  "Save editor for XCOM: Enemy Unknown / Enemy Within.\nBased on tracktwo's xcomsave library (GPL-2.0).\n\nSupports geoscape and tactical (mid-mission) saves.\nGame data is read from the local installation; it is not bundled.\n\nThe application is free. If you find it useful, you can support its development with the “Support” button.": "Редактор сохранений для XCOM: Enemy Unknown / Enemy Within.\nНа основе библиотеки xcomsave от tracktwo (GPL-2.0).\n\nПоддерживает сохранения Geoscape и тактические (в миссии).\nДанные игры читаются из локальной установки; они не включены в репозиторий.\n\nПриложение бесплатное. Если оно полезно, поддержите разработку кнопкой «Поддержать»."
 }

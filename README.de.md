@@ -34,10 +34,15 @@ GUI sind in Python/Tkinter geschrieben.
   Waffen und kleine Gegenstände, mit Namen aus der lokalen Spielinstallation.
 - **Übersicht** mit Geld, Wissenschaftlern, Ingenieuren, Soldaten, Satelliten und Panik.
 - **Soldaten**: Name, Spitzname, Rang, Klasse, Status, Basis-HP, Zielgenauigkeit,
-  Willenskraft, XP, Abschüsse und Missionen.
-- **Fähigkeiten**: Klassenbaum pro Rang, eine Fähigkeit pro Rang; zusätzliche
+  Willenskraft, XP, Abschüsse und Missionen. Die Liste ist nach Stärke sortiert;
+  Verwundete, MIA und KIA sind standardmäßig ausgeblendet.
+- **Fähigkeiten**: Klassenbaum pro Rang, eine Fähigkeit pro Rang; höhere Ränge sind
+  gesperrt, einem Rekruten kann eine Klasse zugewiesen werden. Zusätzliche
   Fähigkeiten bleiben erhalten.
-- **Basis**: Forschung, Gießerei und Bau; Status und verbleibende Stunden.
+- **Basis**: nur laufende Forschung, Gießerei- und Bauprojekte; die aktuelle
+  Forschung heißt „Wird erforscht“, nur ihre Stunden sind editierbar.
+- **Hangar**: Abfangjäger und Firestorms mit Rufzeichen, Typ, Status, HP, Waffe und
+  Skyranger-Übersicht; Rufzeichen, HP und Waffe sind editierbar.
 - **Taktische Einheiten**: Soldaten und Aliens, Basis-/effektive HP, Zielgenauigkeit,
   Willenskraft, Rang und XP.
 - **Gegenstände**: Inventar mit Namen aus der lokalen Spielinstallation und editierbaren

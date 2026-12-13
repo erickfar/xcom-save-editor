@@ -37,10 +37,15 @@ napisane w Pythonie/Tkinter.
 - **Podsumowanie** z gotówką, naukowcami, inżynierami, żołnierzami, satelitami
   i paniką.
 - **Żołnierze**: nazwa, przezwisko, stopień, klasa, status, bazowe PŻ, celność,
-  wola, XP, zabójstwa i misje.
+  wola, XP, zabójstwa i misje. Lista jest sortowana od najsilniejszych; ranni,
+  MIA i KIA są domyślnie ukryci.
 - **Umiejętności**: drzewo klasy według stopni, jedna umiejętność na stopień;
-  dodatkowe umiejętności są zachowywane.
-- **Baza**: badania, kuźnia i budowa; stan i pozostałe godziny.
+  wyższe stopnie są zablokowane, a rekrutowi można przypisać klasę. Dodatkowe
+  umiejętności są zachowywane.
+- **Baza**: tylko bieżące badania, projekty kuźni i budowa; bieżące badanie ma
+  stan „Badane”, można edytować tylko jego godziny.
+- **Hangar**: przechwytywacze i Firestorm z znakiem wywoławczym, typem, stanem,
+  PŻ, bronią i podsumowaniem Skyranger; można edytować znak, PŻ i broń.
 - **Jednostki taktyczne**: żołnierze i obcy, bazowe/efektywne PŻ, celność, wola,
   stopień i XP.
 - **Przedmioty**: ekwipunek z nazwami odczytywanymi z lokalnej gry i edytowalną

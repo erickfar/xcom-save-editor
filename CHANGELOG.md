@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.1 — 2026-12-13
+
+### Cambiado
+
+- Completadas las traducciones de la ventana Acerca de en ruso, alemán, polaco y
+  francés.
+- Sincronizados los READMEs traducidos con las funciones actuales: soldados,
+  habilidades, Base y Hangar.
+- Actualizada la estructura de `LEEME.md` y la documentación de desarrollo.
+
 ## 0.7.0 — 2026-12-13
 
 ### Añadido
