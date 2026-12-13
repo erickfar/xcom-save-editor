@@ -38,6 +38,9 @@ napisane w Pythonie/Tkinter.
   i paniką.
 - **Żołnierze**: nazwa, przezwisko, stopień, klasa, status, bazowe PŻ, celność,
   wola, XP, zabójstwa i misje.
+- **Umiejętności**: drzewo klasy według stopni, jedna umiejętność na stopień;
+  dodatkowe umiejętności są zachowywane.
+- **Baza**: badania, kuźnia i budowa; stan i pozostałe godziny.
 - **Jednostki taktyczne**: żołnierze i obcy, bazowe/efektywne PŻ, celność, wola,
   stopień i XP.
 - **Przedmioty**: ekwipunek z nazwami odczytywanymi z lokalnej gry i edytowalną

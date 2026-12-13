@@ -175,6 +175,17 @@ def set_int(save: SaveFile, prop: Property, value: int):
     prop.value = value
 
 
+def set_array_int(save: SaveFile, element, value: int):
+    """Patch an integer element of an ArrayProperty (ArrayElement)."""
+    offset = getattr(element, "offset", None)
+    if offset is None:
+        raise ParseError("el elemento de array no tiene desplazamiento")
+    _check_span(save, offset, 4)
+    value = int(value)
+    save.add_patch(offset, struct.pack("<i", value))
+    element.value = value
+
+
 def set_float(save: SaveFile, prop: Property, value: float):
     _check_span(save, prop.value_start, 4)
     value = float(value)

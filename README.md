@@ -34,7 +34,10 @@ written in Python/Tkinter.
   weapons and small items, with names read from the local game installation.
 - **Summary** with cash, scientists, engineers, soldiers, satellites and panic.
 - **Soldiers**: name, nickname, rank, class, status, base HP, aim, will, XP,
-  kills and missions.
+  kills and missions. The editor also shows the class **ability tree by rank**,
+  with one choice per rank and additional abilities preserved.
+- **Base**: research, foundry and construction projects, with state and hours;
+  double-click to toggle research/foundry progress or edit remaining hours.
 - **Tactical units**: soldiers and aliens, base/effective HP, aim, will, rank
   and XP.
 - **Items**: inventory with names read from the local game and editable counts.
@@ -140,8 +143,10 @@ XCOM Save Editor/
 │   ├── native/                LZO helper and its source
 │   └── xcom_editor/
 │       ├── app.py             main window
+│       ├── base_data.py       research, foundry and construction
 │       ├── dialogs.py         editing dialogs
 │       ├── equipment.py       soldier equipment catalog
+│       ├── perks.py           class ability trees
 │       ├── parser.py          save reader
 │       ├── model.py           data model
 │       ├── serializer.py      full model writer

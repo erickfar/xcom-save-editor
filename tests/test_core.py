@@ -141,6 +141,14 @@ class RealSavesTests(unittest.TestCase):
             old + 1,
         )
 
+    def test_numeric_array_offsets(self):
+        save = parse_save(self._find("save10"))
+        labs = save.find("XComStrategyGame.XGFacility_Labs")
+        arr = next(p for p in labs.properties if p.name == "m_arrResearched")
+        for element in arr.elements:
+            raw = save.uncompressed[element.offset:element.offset + 4]
+            self.assertEqual(struct.unpack("<i", raw)[0], element.value)
+
     def test_tactical_roundtrip(self):
         path = self._find("save68")
         save = parse_save(path)

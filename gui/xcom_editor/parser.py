@@ -274,7 +274,9 @@ def _read_array(r: Reader, p: Property, size: int):
         return
     if p.array_bound * 4 == data_size:
         p.array_kind = "numbers"
-        p.elements = [ArrayElement(r.pos, v) for v in _read_ints(r, p.array_bound)]
+        start = r.pos
+        p.elements = [ArrayElement(start + 4 * i, v)
+                      for i, v in enumerate(_read_ints(r, p.array_bound))]
         return
 
     # Slow path: sniff the first elements like the C++ reader does.

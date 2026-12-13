@@ -197,6 +197,11 @@ class Localization:
         self.ranks: Dict[int, str] = {}
         self.classes: Dict[str, str] = {}
         self.countries: Dict[str, str] = {}
+        self.perks: Dict[str, str] = {}
+        self.perk_descriptions: Dict[str, str] = {}
+        self.techs: Dict[str, str] = {}
+        self.foundry: Dict[str, str] = {}
+        self.facilities: Dict[str, str] = {}
         self._loaded = False
         self.load()
 
@@ -210,12 +215,20 @@ class Localization:
         if not os.path.isdir(loc_root):
             return
         lang = self.language
-        preferred = "INT" if self.ui_language == "en" else lang
+        ui_to_game = {
+            "es": "ESN", "en": "INT", "ru": "RUS",
+            "de": "DEU", "pl": "POL", "fr": "FRA",
+        }
+        preferred = ui_to_game.get(self.ui_language, "INT")
+        extensions = ["int", "esn", "deu", "fra", "ita", "rus", "pol"]
         candidates = [
-            (preferred, ["XComGame.int", "XComGame.esn"]),
-            (lang, ["XComGame.int", "XComGame.esn"]),
-            ("INT", ["XComGame.int"]),
+            (preferred, [f"XComGame.{preferred.lower()}"] + [
+                f"XComGame.{ext}" for ext in extensions
+                if ext != preferred.lower()]),
         ]
+        if self.ui_language in ("es", "en"):
+            candidates.append((lang, ["XComGame.int", "XComGame.esn"]))
+        candidates.append(("INT", ["XComGame.int"]))
         game_text = ""
         strat_text = ""
         for code, files in candidates:
@@ -254,11 +267,31 @@ class Localization:
                 m = re.match(r"CountryNames\[(eCountry_[A-Za-z0-9_]+)\]$", key)
                 if m:
                     self.countries[m.group(1)] = value
+                    continue
+                m = re.match(r"m_strPassiveTitle\[(ePerk_[A-Za-z0-9_]+)\]$", key)
+                if m:
+                    self.perks[m.group(1)] = value
+                    continue
+                m = re.match(r"m_strPassiveTxt\[(ePerk_[A-Za-z0-9_]+)\]$", key)
+                if m:
+                    self.perk_descriptions[m.group(1)] = value
+                    continue
+                m = re.match(r"TechTypeNames\[(eTech_[A-Za-z0-9_]+)\]$", key)
+                if m:
+                    self.techs[m.group(1)] = value
+                    continue
+                m = re.match(r"FoundryTechNames\[(eFoundry_[A-Za-z0-9_]+)\]$", key)
+                if m:
+                    self.foundry[m.group(1)] = value
+                    continue
+                m = re.match(r"m_aFacilityNames\[(eFacility_[A-Za-z0-9_]+)\]$", key)
+                if m:
+                    self.facilities[m.group(1)] = value
 
     # ------------------------------------------------------------------ lookup
     @property
     def _en(self) -> bool:
-        return self.ui_language == "en"
+        return self.ui_language != "es"
 
     def rank(self, value: int) -> str:
         fallback = RANK_FALLBACK_EN if self._en else RANK_FALLBACK
@@ -280,3 +313,44 @@ class Localization:
         if not enum_name:
             return ""
         return self.items.get(enum_name, enum_name.replace("eItem_", "").replace("_", " "))
+
+    def perk_name(self, enum_name: str) -> str:
+        if not enum_name:
+            return ""
+        if enum_name in self.perks:
+            return self.perks[enum_name]
+        name = enum_name.replace("ePerk_", "").replace("GeneMod_", "")
+        name = name.replace("_DEPRECATED", "")
+        return re.sub(r"(?<!^)(?=[A-Z])", " ", name).strip()
+
+    def perk_description(self, enum_name: str) -> str:
+        text = self.perk_descriptions.get(enum_name, "")
+        if not text:
+            return ""
+        # Game strings contain inline tags such as <XGAbility:.../>.
+        text = re.sub(r"<[^>]+>", "", text)
+        return re.sub(r"\s+", " ", text).strip()
+
+    def tech_name(self, enum_name: str) -> str:
+        if not enum_name:
+            return ""
+        if enum_name in self.techs:
+            return self.techs[enum_name]
+        return re.sub(r"(?<!^)(?=[A-Z])",
+                      " ", enum_name.replace("eTech_", "")).strip()
+
+    def foundry_name(self, enum_name: str) -> str:
+        if not enum_name:
+            return ""
+        if enum_name in self.foundry:
+            return self.foundry[enum_name]
+        return re.sub(r"(?<!^)(?=[A-Z])",
+                      " ", enum_name.replace("eFoundry_", "")).strip()
+
+    def facility_name(self, enum_name: str) -> str:
+        if not enum_name:
+            return ""
+        if enum_name in self.facilities:
+            return self.facilities[enum_name]
+        return re.sub(r"(?<!^)(?=[A-Z])",
+                      " ", enum_name.replace("eFacility_", "")).strip()

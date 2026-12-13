@@ -41,6 +41,9 @@ graphique sont écrits en Python/Tkinter.
   panique.
 - **Soldats** : nom, surnom, grade, classe, état, PV de base, visée, volonté, XP,
   éliminations et missions.
+- **Compétences** : arbre de classe par grade, une compétence par grade ; les
+  compétences supplémentaires sont conservées.
+- **Base** : recherche, fonderie et construction ; état et heures restantes.
 - **Unités tactiques** : soldats et aliens, PV de base/effectifs, visée, volonté,
   grade et XP.
 - **Objets** : inventaire avec les noms lus depuis le jeu local et des quantités

@@ -35,6 +35,9 @@ GUI sind in Python/Tkinter geschrieben.
 - **Übersicht** mit Geld, Wissenschaftlern, Ingenieuren, Soldaten, Satelliten und Panik.
 - **Soldaten**: Name, Spitzname, Rang, Klasse, Status, Basis-HP, Zielgenauigkeit,
   Willenskraft, XP, Abschüsse und Missionen.
+- **Fähigkeiten**: Klassenbaum pro Rang, eine Fähigkeit pro Rang; zusätzliche
+  Fähigkeiten bleiben erhalten.
+- **Basis**: Forschung, Gießerei und Bau; Status und verbleibende Stunden.
 - **Taktische Einheiten**: Soldaten und Aliens, Basis-/effektive HP, Zielgenauigkeit,
   Willenskraft, Rang und XP.
 - **Gegenstände**: Inventar mit Namen aus der lokalen Spielinstallation und editierbaren

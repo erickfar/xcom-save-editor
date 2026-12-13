@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.0 — 2026-12-12
+
+### Añadido
+
+- Árbol de habilidades por clase y rango en el diálogo de soldados, con una
+  elección por rango y conservación de habilidades adicionales (genes, MEC,
+  oficial).
+- Pestaña **Base** con investigación, forja y construcción: estados, horas y
+  edición mediante doble clic.
+- Nombres de tecnologías, proyectos de forja e instalaciones leídos de la
+  instalación del juego.
+
+### Corregido
+
+- Los elementos de arrays numéricos guardaban un desplazamiento incorrecto, lo
+  que impedía editar `m_arrResearched`, el historial de la forja y otros arrays.
+- Los diálogos largos se ajustan a la pantalla y el árbol de habilidades queda
+  en la columna derecha para reducir el desplazamiento vertical.
+
 ## 0.4.0 — 2026-12-12
 
 ### Añadido

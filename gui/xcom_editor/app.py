@@ -10,6 +10,7 @@ import tkinter as tk
 from typing import Dict, List, Optional
 
 from . import __version__, i18n, saver
+from .base_data import read_base
 from .game_data import Localization, find_game_dir
 from .model import (
     Checkpoint, Property, SaveFile, VERSION_ANDROID, VERSION_EU, VERSION_EW,
@@ -229,6 +230,7 @@ class XcomEditor(tk.Tk):
         self.tab_units = tk.Frame(self.notebook, bg=BG)
         self.tab_items = tk.Frame(self.notebook, bg=BG)
         self.tab_countries = tk.Frame(self.notebook, bg=BG)
+        self.tab_base = tk.Frame(self.notebook, bg=BG)
         self.tab_data = tk.Frame(self.notebook, bg=BG)
         self.tab_log = tk.Frame(self.notebook, bg=BG)
         self.notebook.add(self.tab_summary, text=T("Resumen"))
@@ -236,6 +238,7 @@ class XcomEditor(tk.Tk):
         self.notebook.add(self.tab_units, text=T("Unidades"))
         self.notebook.add(self.tab_items, text=T("Objetos"))
         self.notebook.add(self.tab_countries, text=T("Países"))
+        self.notebook.add(self.tab_base, text=T("Base"))
         self.notebook.add(self.tab_data, text=T("Avanzado"))
         self.notebook.add(self.tab_log, text=T("Registro"))
 
@@ -244,6 +247,7 @@ class XcomEditor(tk.Tk):
         self._build_units_tab()
         self._build_items_tab()
         self._build_countries_tab()
+        self._build_base_tab()
         self._build_data_tab()
         self._build_log_tab()
 
@@ -336,6 +340,158 @@ class XcomEditor(tk.Tk):
         )
         self.country_tree.bind("<Double-1>", lambda e: self.edit_country())
         self.country_tree.bind("<Return>", lambda e: self.edit_country())
+
+    def _build_base_tab(self):
+        intro = tk.Frame(self.tab_base, bg=BG)
+        intro.pack(fill="x", padx=16, pady=(12, 4))
+        head = tk.Frame(intro, bg=BG)
+        head.pack(fill="x")
+        tk.Label(head, text=T("BASE"), bg=BG, fg=ACCENT,
+                 font=font(9, "bold"), anchor="w").pack(side="left")
+        ttk.Button(head, text=T("¿Qué es esto?"), style="Ghost.TButton",
+                   command=self._show_base_help).pack(side="right")
+        tk.Label(intro, text=T("Doble clic para alternar el estado o editar "
+                               "las horas. Los cambios se guardan con el resto "
+                               "de la partida."),
+                 bg=BG, fg=MUTED, font=font(8), anchor="w", justify="left",
+                 wraplength=700).pack(fill="x", pady=(2, 4))
+        tk.Label(intro, text=T("Experimental: desbloquear una tecnología no "
+                               "añade automáticamente sus dependencias. Haz una "
+                               "copia antes de probar."),
+                 bg=BG, fg=AMBER, font=font(8), anchor="w", justify="left",
+                 wraplength=700).pack(fill="x", pady=(0, 8))
+        self.base_notebook = ttk.Notebook(self.tab_base)
+        self.base_notebook.pack(fill="both", expand=True, padx=16, pady=(0, 12))
+        research = tk.Frame(self.base_notebook, bg=BG)
+        foundry = tk.Frame(self.base_notebook, bg=BG)
+        construction = tk.Frame(self.base_notebook, bg=BG)
+        self.base_notebook.add(research, text=T("Investigación"))
+        self.base_notebook.add(foundry, text=T("Forja"))
+        self.base_notebook.add(construction, text=T("Construcción"))
+        self._base_hint(research, T(
+            "Doble clic en una tecnología para marcarla como investigada o "
+            "pendiente. La fila «En curso» muestra las horas restantes; doble "
+            "clic para cambiarlas."))
+        self._base_hint(foundry, T(
+            "Doble clic en un proyecto completado para cambiar el historial; "
+            "en uno activo, edita las horas restantes."))
+        self._base_hint(construction, T(
+            "Proyectos de instalaciones y objetos en curso. Doble clic para "
+            "editar las horas restantes."))
+        self.research_tree = self._make_table(
+            research, ("tech", "estado", "horas"),
+            (T("Tecnología"), T("Estado"), T("Horas")), (420, 140, 80))
+        self.foundry_tree = self._make_table(
+            foundry, ("proyecto", "estado", "horas"),
+            (T("Proyecto"), T("Estado"), T("Horas")), (420, 140, 80))
+        self.construction_tree = self._make_table(
+            construction, ("tipo", "proyecto", "horas", "cantidad"),
+            (T("Tipo"), T("Proyecto"), T("Horas"), T("Cantidad")),
+            (110, 380, 90, 90))
+        self.research_tree.bind("<Double-1>", lambda e: self._edit_research())
+        self.foundry_tree.bind("<Double-1>", lambda e: self._edit_foundry())
+        self.construction_tree.bind("<Double-1>", lambda e: self._edit_construction())
+
+    @staticmethod
+    def _base_hint(parent, text: str):
+        tk.Label(parent, text=text, bg=BG, fg=MUTED, font=font(8),
+                 anchor="w", justify="left", wraplength=700).pack(
+            fill="x", padx=12, pady=(10, 6))
+
+    def _show_base_help(self):
+        messagebox.showinfo(T("Cómo funciona Base"), T(
+            "Investigación: la lista muestra tecnologías investigadas, "
+            "pendientes y la investigación en curso. Doble clic para cambiar "
+            "el estado; en la investigación actual puedes editar las horas "
+            "restantes.\n\n"
+            "Forja: «Completado» indica que el proyecto está en el historial. "
+            "«En curso» muestra las horas restantes del proyecto activo.\n\n"
+            "Construcción: instalaciones y objetos que se están produciendo, "
+            "con sus horas restantes.\n\n"
+            "Los cambios no recalculan dependencias, recursos ni la cola de "
+            "proyectos. Haz una copia de la partida antes de probar.",
+            parent=self))
+
+    def _refresh_base(self):
+        if not hasattr(self, "research_tree"):
+            return
+        for tree in (self.research_tree, self.foundry_tree, self.construction_tree):
+            tree.delete(*tree.get_children())
+        if self.save is None or self.save.tactical:
+            return
+        self.base = read_base(self.save, self.loc)
+        for index, row in enumerate(self.base.research):
+            if row.researched:
+                state = T("Investigado")
+            elif row.current:
+                state = T("En curso")
+            else:
+                state = T("Pendiente")
+            hours = row.hours if row.current else ""
+            self.research_tree.insert("", "end", iid=f"research-{index}",
+                                      values=(row.name, state, hours))
+        for index, row in enumerate(self.base.foundry):
+            if row.completed:
+                state = T("Completado")
+            elif row.active:
+                state = T("En curso")
+            else:
+                state = T("Disponible")
+            hours = row.hours if row.active else ""
+            self.foundry_tree.insert("", "end", iid=f"foundry-{index}",
+                                     values=(row.name, state, hours))
+        for index, row in enumerate(self.base.construction):
+            kind = T("Instalación") if row.kind == "facility" else T("Objeto")
+            quantity = row.quantity if row.kind == "item" else ""
+            self.construction_tree.insert("", "end", iid=f"construction-{index}",
+                                          values=(kind, row.name, row.hours,
+                                                  quantity))
+
+    def _edit_research(self):
+        selection = self.research_tree.selection()
+        if not selection or self.save is None:
+            return
+        row = self.base.research[int(selection[0].split("-", 1)[1])]
+        if row.current and row.hours_prop is not None:
+            value = ValueDialog.ask_int(self, T("Horas restantes"),
+                                        row.name, row.hours, 0, 1_000_000)
+            if value is None:
+                return
+            saver.set_int(self.save, row.hours_prop, value)
+        elif row.element is not None:
+            saver.set_array_int(self.save, row.element,
+                                0 if row.researched else 1)
+        self._after_edit()
+
+    def _edit_foundry(self):
+        selection = self.foundry_tree.selection()
+        if not selection or self.save is None:
+            return
+        row = self.base.foundry[int(selection[0].split("-", 1)[1])]
+        if row.active and row.hours_prop is not None:
+            value = ValueDialog.ask_int(self, T("Horas restantes"),
+                                        row.name, row.hours, 0, 1_000_000)
+            if value is None:
+                return
+            saver.set_int(self.save, row.hours_prop, value)
+        elif row.history_element is not None:
+            saver.set_array_int(self.save, row.history_element,
+                                0 if row.completed else 1)
+        self._after_edit()
+
+    def _edit_construction(self):
+        selection = self.construction_tree.selection()
+        if not selection or self.save is None:
+            return
+        row = self.base.construction[int(selection[0].split("-", 1)[1])]
+        if row.hours_prop is None:
+            return
+        value = ValueDialog.ask_int(self, T("Horas restantes"), row.name,
+                                    row.hours, 0, 1_000_000)
+        if value is None:
+            return
+        saver.set_int(self.save, row.hours_prop, value)
+        self._after_edit()
 
     def _table_toolbar(self, parent, var, placeholder, refresh, edit_command):
         bar = tk.Frame(parent, bg=BG)
@@ -710,6 +866,7 @@ class XcomEditor(tk.Tk):
         self.notebook.tab(self.tab_units, state="normal" if tactical else "hidden")
         self.notebook.tab(self.tab_items, state="hidden" if tactical else "normal")
         self.notebook.tab(self.tab_countries, state="hidden" if tactical else "normal")
+        self.notebook.tab(self.tab_base, state="hidden" if tactical else "normal")
         if tactical:
             self.notebook.select(self.tab_summary)
         else:
@@ -723,6 +880,7 @@ class XcomEditor(tk.Tk):
         self._refresh_units()
         self._refresh_items()
         self._refresh_countries()
+        self._refresh_base()
         self._populate_data_tree()
         if self.initial_tab:
             wanted = self.initial_tab.lower()
@@ -730,8 +888,8 @@ class XcomEditor(tk.Tk):
                        "advanced": "avanzado", "summary": "resumen"}
             wanted = aliases.get(wanted, wanted)
             for tab in (self.tab_summary, self.tab_soldiers, self.tab_units,
-                        self.tab_items, self.tab_countries, self.tab_data,
-                        self.tab_log):
+                        self.tab_items, self.tab_countries, self.tab_base,
+                        self.tab_data, self.tab_log):
                 if self.notebook.tab(tab, "text").lower() == wanted:
                     self.notebook.select(tab)
                     break
@@ -784,7 +942,8 @@ class XcomEditor(tk.Tk):
         for child in self.summary_notes.winfo_children():
             child.destroy()
         for tree in (self.soldier_tree, self.unit_tree, self.item_tree,
-                     self.country_tree, self.data_tree):
+                     self.country_tree, self.research_tree, self.foundry_tree,
+                     self.construction_tree, self.data_tree):
             tree.delete(*tree.get_children())
         self.btn_save.state(["disabled"])
 
@@ -1303,6 +1462,7 @@ class XcomEditor(tk.Tk):
         self._refresh_units()
         self._refresh_items()
         self._refresh_countries()
+        self._refresh_base()
         self.var_status.set(T("Cambios sin guardar · pulsa «Guardar cambios» para aplicarlos"))
 
     def _update_dirty(self):

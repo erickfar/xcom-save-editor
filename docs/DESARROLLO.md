@@ -114,6 +114,35 @@ Los nombres de rangos, clases, países y objetos se leen de la instalación del
 juego en el idioma de la interfaz (`INT` para inglés); si no existe, se usan
 resúmenes genéricos. No se incluyen textos del juego en el repositorio.
 
+## Habilidades de soldado
+
+`gui/xcom_editor/perks.py` contiene los árboles de clase y la tabla de IDs
+internos de `EPerk`. El save guarda un array fijo `m_kChar.aUpgrades`; cada
+índice es un perk y el valor `1` indica que el soldado lo tiene. El diálogo
+muestra una elección por rango (radio buttons), conserva las habilidades que no
+pertenecen al árbol (genes, MEC, oficial) y escribe el array al aplicar.
+
+Los árboles se contrastaron con las páginas de clase de Ufopaedia para EU2012:
+Asalto, Francotirador, Pesado y Apoyo. Los IDs de la parte alta del enum
+(Gunslinger = 95, HEAT Ammo = 91, Smoke and Mirrors = 92, Rocketeer = 93,
+Mayhem = 94) se verificaron con soldados reales de la partida de prueba.
+
+## Base: investigación, forja y construcción
+
+`gui/xcom_editor/base_data.py` lee:
+
+- `XGFacility_Labs.m_arrResearched`, `m_kProject` (tecnología actual);
+- `XGFacility_Engineering.m_arrFoundryHistory` y `m_arrFoundryProjects`;
+- `m_arrFacilityProjects`, `m_arrItemProjects` y `XGBase.m_arrFacilities`.
+
+Las vistas permiten alternar flags de investigación/forja y editar horas
+restantes. Los arrays son de tamaño fijo, así que se parchean en el lugar; no se
+añaden ni eliminan proyectos. Desbloquear una tecnología no reconstruye sus
+dependencias, por eso la pestaña avisa de que es experimental.
+
+Al editar arrays numéricos usa `saver.set_array_int`; el parser calcula el
+desplazamiento de cada `ArrayElement` desde el inicio real del array.
+
 ## Añadir un campo a una vista
 
 1. Localiza la clase del checkpoint en `sections.py` (`XGStrategySoldier`,

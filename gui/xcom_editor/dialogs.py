@@ -8,9 +8,10 @@ from typing import Callable, Optional
 from . import i18n, saver
 from .equipment import EQUIP_NONE, ItemCatalog, read_inventory
 from .model import Property, SaveFile, XString
+from .perks import CLASS_TREES, perk_description, perk_name, read_perks, tree_ids
 from .sections import CountryRow, ItemRow, SoldierRow, UnitRow
 from .theme import (
-    ACCENT, AMBER, BG, BORDER, DANGER, FG, MUTED, SURFACE, SURFACE_2,
+    ACCENT, AMBER, BG, BORDER, DANGER, FAINT, FG, MUTED, SURFACE, SURFACE_2,
     SURFACE_3, font,
 )
 
@@ -241,9 +242,24 @@ class SoldierDialog(BaseDialog):
         self.row = row
         self.loc = loc
         self.on_saved = on_saved
+        self.perk_data = None
+        if not tactical:
+            self.perk_data = read_perks(row.checkpoint)
 
         self.vars = {}
-        grid = tk.Frame(self.body, bg=BG)
+        self.columns = tk.Frame(self.body, bg=BG)
+        self.columns.pack(fill="both", expand=True)
+        self.content_col = tk.Frame(self.columns, bg=BG)
+        self.content_col.pack(side="left", fill="both", expand=True)
+        if not tactical:
+            self.perks_col = tk.Frame(self.columns, bg=BG, width=330,
+                                      highlightbackground=BORDER,
+                                      highlightthickness=1)
+            self.perks_col.pack(side="right", fill="y", padx=(18, 0))
+        else:
+            self.perks_col = None
+
+        grid = tk.Frame(self.content_col, bg=BG)
         grid.pack(fill="x")
         grid.columnconfigure(1, weight=1)
         grid.columnconfigure(3, weight=1)
@@ -274,18 +290,18 @@ class SoldierDialog(BaseDialog):
                                                  sticky="w", pady=(0, 8))
             r = 1
 
-        tk.Frame(self.body, bg=BORDER, height=1).pack(fill="x", pady=10)
-        tk.Label(self.body, text=T("Estadísticas"), bg=BG, fg=ACCENT,
+        tk.Frame(self.content_col, bg=BORDER, height=1).pack(fill="x", pady=10)
+        tk.Label(self.content_col, text=T("Estadísticas"), bg=BG, fg=ACCENT,
                  font=font(10, "bold"), anchor="w").pack(fill="x")
         tk.Label(
-            self.body,
+            self.content_col,
             text=T("PV base es la salud sin armadura. PV efectivos es la salud "
                    "con la armadura equipada. El mínimo registrado lo usa el "
                    "juego para calcular heridas, no es la vida actual."),
             bg=BG, fg=MUTED, font=font(8), anchor="w", justify="left",
-            wraplength=520,
+            wraplength=500,
         ).pack(fill="x", pady=(2, 6))
-        stats = tk.Frame(self.body, bg=BG)
+        stats = tk.Frame(self.content_col, bg=BG)
         stats.pack(fill="x")
         stats.columnconfigure(1, weight=1)
         stats.columnconfigure(3, weight=1)
@@ -316,35 +332,126 @@ class SoldierDialog(BaseDialog):
         self.catalog = None
         self.inventory = None
         self.equip_combos = {"large": [], "small": []}
+        self.perk_vars = {}
+        self.perk_rank_vars = {}
+        self.perk_rank_choices = {}
         if not tactical:
+            self._build_perks()
             self.catalog = ItemCatalog(loc)
             self.inventory = read_inventory(row.checkpoint, None)
             self._build_equipment()
         else:
-            tk.Frame(self.body, bg=BORDER, height=1).pack(fill="x", pady=10)
+            tk.Frame(self.content_col, bg=BORDER, height=1).pack(fill="x", pady=10)
             tk.Label(
-                self.body,
+                self.content_col,
                 text=T("En una partida táctica el equipo real está en los actores "
                        "de arma de la misión. Aquí puedes editar estadísticas, "
                        "pero no el equipo táctico."),
                 bg=BG, fg=MUTED, font=font(8), anchor="w", justify="left",
-                wraplength=520,
+                wraplength=500,
             ).pack(fill="x")
         self.after(40, self._first_focus)
 
+    def _build_perks(self):
+        parent = self.perks_col
+        head = tk.Frame(parent, bg=BG)
+        head.pack(fill="x", padx=10, pady=(10, 0))
+        tk.Label(head, text=T("Habilidades"), bg=BG, fg=ACCENT,
+                 font=font(10, "bold"), anchor="w").pack(side="left")
+        ttk.Button(head, text=T("Reiniciar árbol"), style="Ghost.TButton",
+                   command=self._reset_perk_tree).pack(side="right")
+        tk.Label(
+            parent,
+            text=T("Clase: {class}", **{
+                "class": self.loc.class_name(self.row.class_enum) or T("Ninguna")}),
+            bg=BG, fg=AMBER, font=font(8, "bold"), anchor="w",
+        ).pack(fill="x", padx=10, pady=(3, 1))
+        tk.Label(
+            parent,
+            text=T("Elige una habilidad por rango. Las habilidades adicionales "
+                   "se conservan."),
+            bg=BG, fg=MUTED, font=font(8), anchor="w", justify="left",
+            wraplength=300,
+        ).pack(fill="x", padx=10, pady=(1, 6))
+        tk.Label(
+            parent,
+            text=T("Pasa el cursor sobre una habilidad para ver su descripción."),
+            bg=BG, fg=FAINT, font=font(8), anchor="w", justify="left",
+            wraplength=300,
+        ).pack(fill="x", padx=10, pady=(0, 4))
+
+        self.perk_help_var = tk.StringVar(value="")
+        selected = set(self.perk_data.selected)
+        class_tree = CLASS_TREES.get(self.row.class_enum, [])
+        if class_tree:
+            for rank, choices in class_tree:
+                line = tk.Frame(parent, bg=BG)
+                line.pack(fill="x", padx=10, pady=1)
+                tk.Label(line, text=self.loc.rank(rank), bg=BG, fg=MUTED,
+                         font=font(8, "bold"), anchor="nw", width=11).pack(
+                    side="left", anchor="n")
+                options = tk.Frame(line, bg=BG)
+                options.pack(side="left", fill="x", expand=True)
+                current = next((pid for pid in choices if pid in selected), 0)
+                var = tk.IntVar(value=current)
+                self.perk_rank_vars[rank] = var
+                self.perk_rank_choices[rank] = choices
+                for perk_id in choices:
+                    rb = ttk.Radiobutton(
+                        options, text=perk_name(self.loc, perk_id),
+                        variable=var, value=perk_id,
+                        command=lambda pid=perk_id: self._show_perk_help(pid))
+                    rb.pack(anchor="w", pady=0)
+                    rb.bind("<Enter>", lambda e, pid=perk_id: self._show_perk_help(pid))
+        else:
+            tk.Label(parent, text=T("Esta clase no tiene un árbol de "
+                                    "habilidades conocido."),
+                     bg=BG, fg=MUTED, font=font(8), anchor="w",
+                     wraplength=300).pack(fill="x", padx=10, pady=(2, 4))
+
+        known = set(tree_ids(self.row.class_enum))
+        extras = [pid for pid in self.perk_data.selected if pid not in known]
+        if extras:
+            tk.Label(parent, text=T("Otras habilidades"), bg=BG, fg=AMBER,
+                     font=font(8, "bold"), anchor="w").pack(
+                fill="x", padx=10, pady=(8, 2))
+            for perk_id in extras:
+                var = tk.BooleanVar(value=True)
+                self.perk_vars[perk_id] = var
+                ttk.Checkbutton(
+                    parent, text=perk_name(self.loc, perk_id),
+                    variable=var, style="TCheckbutton").pack(
+                    anchor="w", padx=18, pady=1)
+
+        tk.Label(parent, textvariable=self.perk_help_var, bg=BG, fg=MUTED,
+                 font=font(8), anchor="w", justify="left", wraplength=300,
+                 relief="flat").pack(fill="x", padx=10, pady=(8, 10))
+        initial = next((pid for _rank, choices in class_tree
+                        for pid in choices if pid in selected), None)
+        if initial is not None:
+            self._show_perk_help(initial)
+
+    def _show_perk_help(self, perk_id: int):
+        text = perk_description(self.loc, perk_id)
+        self.perk_help_var.set(text or T("Sin descripción disponible."))
+
+    def _reset_perk_tree(self):
+        for var in self.perk_rank_vars.values():
+            var.set(0)
+
     def _build_equipment(self):
-        tk.Frame(self.body, bg=BORDER, height=1).pack(fill="x", pady=10)
-        tk.Label(self.body, text=T("Equipo"), bg=BG, fg=ACCENT,
+        tk.Frame(self.content_col, bg=BORDER, height=1).pack(fill="x", pady=10)
+        tk.Label(self.content_col, text=T("Equipo"), bg=BG, fg=ACCENT,
                  font=font(10, "bold"), anchor="w").pack(fill="x")
         tk.Label(
-            self.body,
+            self.content_col,
             text=T("Armadura, pistola, armas y objetos. Los objetos deben existir "
                    "en la partida; el editor no comprueba el inventario de la base."),
             bg=BG, fg=MUTED, font=font(8), anchor="w", justify="left",
-            wraplength=520,
+            wraplength=500,
         ).pack(fill="x", pady=(2, 8))
 
-        top = tk.Frame(self.body, bg=BG)
+        top = tk.Frame(self.content_col, bg=BG)
         top.pack(fill="x")
         top.columnconfigure(1, weight=1)
         top.columnconfigure(3, weight=1)
@@ -365,7 +472,7 @@ class SoldierDialog(BaseDialog):
              self.inventory.small_ids, self.inventory.num_small_prop,
              self.inventory.small_count, self.catalog.small_items),
         ):
-            frame = tk.Frame(self.body, bg=BG)
+            frame = tk.Frame(self.content_col, bg=BG)
             frame.pack(fill="x", pady=(8, 0))
             head = tk.Frame(frame, bg=BG)
             head.pack(fill="x")
@@ -446,11 +553,16 @@ class SoldierDialog(BaseDialog):
             self.equip_combos[key].append(var)
 
     def _first_focus(self):
-        for child in self.body.winfo_children():
-            for sub in child.winfo_children():
-                if isinstance(sub, ttk.Entry):
-                    sub.focus_set()
-                    return
+        def walk(widget):
+            for child in widget.winfo_children():
+                if isinstance(child, ttk.Entry):
+                    child.focus_set()
+                    return True
+                if walk(child):
+                    return True
+            return False
+
+        walk(self.body)
 
     def _entry(self, parent, row, col, label, key, value):
         tk.Label(parent, text=label, bg=BG, fg=MUTED, font=font(9),
@@ -553,6 +665,17 @@ class SoldierDialog(BaseDialog):
                     if index < len(row.current_props):
                         saver.set_int(save, row.current_props[index],
                                       self._parse(var, lo, hi))
+        if self.perk_data is not None:
+            for rank, choices in self.perk_rank_choices.items():
+                chosen = self.perk_rank_vars[rank].get()
+                for perk_id in choices:
+                    prop = self.perk_data.prop_for(perk_id)
+                    if prop is not None:
+                        saver.set_int(save, prop, 1 if perk_id == chosen else 0)
+            for perk_id, var in self.perk_vars.items():
+                prop = self.perk_data.prop_for(perk_id)
+                if prop is not None:
+                    saver.set_int(save, prop, 1 if var.get() else 0)
         if self.catalog is not None and self.inventory is not None:
             inv = self.inventory
             if inv.armor_prop is not None:

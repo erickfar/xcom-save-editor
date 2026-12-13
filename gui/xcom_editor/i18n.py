@@ -139,6 +139,51 @@ EN = {
     "Unidades": "Units",
     "Objetos": "Items",
     "Países": "Countries",
+    "Base": "Base",
+    "BASE": "BASE",
+    "Investigación": "Research",
+    "Forja": "Foundry",
+    "Construcción": "Construction",
+    "Tecnología": "Technology",
+    "Estado": "Status",
+    "Horas": "Hours",
+    "Proyecto": "Project",
+    "Cantidad": "Quantity",
+    "Investigado": "Researched",
+    "En curso": "In progress",
+    "Pendiente": "Pending",
+    "Completado": "Completed",
+    "Disponible": "Available",
+    "Instalación": "Facility",
+    "Objeto": "Item",
+    "Horas restantes": "Hours left",
+    "Doble clic para alternar el estado o editar las horas. Los cambios se guardan con el resto de la partida.":
+        "Double-click to toggle the state or edit the hours. Changes are saved "
+        "with the rest of the save.",
+    "Experimental: desbloquear una tecnología no añade automáticamente sus dependencias. Haz una copia antes de probar.":
+        "Experimental: unlocking a technology does not automatically add its "
+        "dependencies. Make a copy before testing.",
+    "¿Qué es esto?": "What is this?",
+    "Cómo funciona Base": "How the Base tab works",
+    "Doble clic en una tecnología para marcarla como investigada o pendiente. La fila «En curso» muestra las horas restantes; doble clic para cambiarlas.":
+        "Double-click a technology to mark it researched or pending. The "
+        "“In progress” row shows the hours left; double-click to change them.",
+    "Doble clic en un proyecto completado para cambiar el historial; en uno activo, edita las horas restantes.":
+        "Double-click a completed project to change its history entry; on an "
+        "active project, edit the remaining hours.",
+    "Proyectos de instalaciones y objetos en curso. Doble clic para editar las horas restantes.":
+        "Facility and item projects currently in production. Double-click to "
+        "edit the remaining hours.",
+    "Investigación: la lista muestra tecnologías investigadas, pendientes y la investigación en curso. Doble clic para cambiar el estado; en la investigación actual puedes editar las horas restantes.\n\nForja: «Completado» indica que el proyecto está en el historial. «En curso» muestra las horas restantes del proyecto activo.\n\nConstrucción: instalaciones y objetos que se están produciendo, con sus horas restantes.\n\nLos cambios no recalculan dependencias, recursos ni la cola de proyectos. Haz una copia de la partida antes de probar.":
+        "Research: the list shows researched and pending technologies, plus the "
+        "current project. Double-click to change a state; for the current "
+        "project you can edit the remaining hours.\n\n"
+        "Foundry: “Completed” means the project is in the history. “In "
+        "progress” shows the remaining hours of the active project.\n\n"
+        "Construction: facilities and items currently in production, with "
+        "their remaining hours.\n\n"
+        "Changes do not recalculate dependencies, resources or the project "
+        "queue. Make a copy of the save before testing.",
     "Datos": "Data",
     "Avanzado": "Advanced",
     "AVANZADO": "ADVANCED",
@@ -271,6 +316,23 @@ EN = {
     "Editar país": "Edit country",
     "Editar valor": "Edit value",
     "Equipo": "Equipment",
+    "Habilidades": "Abilities",
+    "Clase: {class}": "Class: {class}",
+    "Ninguna": "None",
+    "Elige una habilidad por rango. Las habilidades adicionales se conservan.":
+        "Choose one ability per rank. Additional abilities are preserved.",
+    "Pasa el cursor sobre una habilidad para ver su descripción.":
+        "Hover over an ability to see its description.",
+    "Sin descripción disponible.":
+        "No description available.",
+    "Reiniciar árbol": "Reset tree",
+    "Otras habilidades": "Other abilities",
+    "Habilidades de clase y elecciones por rango. El editor no valida combinaciones; el juego puede aceptar más de una elección del mismo rango.":
+        "Class abilities and choices by rank. The editor does not validate "
+        "combinations; the game may accept more than one choice for the same "
+        "rank.",
+    "Esta clase no tiene un árbol de habilidades conocido.":
+        "This class has no known ability tree.",
     "Armadura": "Armor",
     "Pistola": "Pistol",
     "Ranuras grandes": "Large slots",
