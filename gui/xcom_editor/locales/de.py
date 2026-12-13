@@ -273,5 +273,16 @@ TABLE = {
   "Thank you for using the editor.": "Danke, dass du den Editor verwendest.",
   "Not now": "Nicht jetzt",
   "Donate with PayPal": "Mit PayPal spenden",
-  "Could not open PayPal": "PayPal konnte nicht geöffnet werden"
+  "Could not open PayPal": "PayPal konnte nicht geöffnet werden",
+  "Only in-progress projects are shown. Completed or pending projects are hidden to avoid breaking dependencies.": "Es werden nur laufende Projekte angezeigt. Abgeschlossene oder ausstehende Projekte sind ausgeblendet, damit Abhängigkeiten nicht beschädigt werden.",
+  "Only current research projects are shown. Double-click to edit the remaining hours.": "Es werden nur aktuelle Forschungsprojekte angezeigt. Doppelklick, um die verbleibenden Stunden zu bearbeiten.",
+  "Only active foundry projects are shown. Double-click to edit the remaining hours.": "Es werden nur aktive Gießerei-Projekte angezeigt. Doppelklick, um die verbleibenden Stunden zu bearbeiten.",
+  "Only active construction projects are shown. Double-click to edit the remaining hours.": "Es werden nur aktive Bauprojekte angezeigt. Doppelklick, um die verbleibenden Stunden zu bearbeiten.",
+  "Researching": "Wird erforscht",
+  "Include wounded and casualties": "Verwundete und Ausfälle einbeziehen",
+  "This tab shows only in-progress projects; researched and pending technologies and completed history are hidden to avoid breaking dependencies.\n\nResearch: current project and remaining hours.\n\nFoundry: active projects and remaining hours.\n\nConstruction: facilities and items in production.\n\nAdvancing the hours of a project that was already started does not invent resources or skip requirements; the game applies rewards and unlocks when the project finishes. Make a copy before testing.": "Diese Registerkarte zeigt nur laufende Projekte; erforschte und ausstehende Technologien sowie die abgeschlossene Historie sind ausgeblendet, damit Abhängigkeiten nicht beschädigt werden.\n\nForschung: aktuelles Projekt und verbleibende Stunden.\n\nGießerei: aktive Projekte und verbleibende Stunden.\n\nBau: Einrichtungen und Gegenstände in Produktion.\n\nDas Vorziehen der Stunden eines bereits gestarteten Projekts erzeugt keine Ressourcen und überspringt keine Anforderungen; das Spiel vergibt Belohnungen und Freischaltungen beim Abschluss. Erstelle vor dem Testen eine Kopie.",
+  "Only abilities up to the current rank can be edited.": "Nur Fähigkeiten bis zum aktuellen Rang können bearbeitet werden.",
+  "Only current research projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active research.": "Es werden nur aktuelle Forschungsprojekte angezeigt. Doppelklick, um die verbleibenden Stunden zu bearbeiten. Ist die Tabelle leer, gibt es keine aktive Forschung.",
+  "Only active foundry projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active project.": "Es werden nur aktive Gießerei-Projekte angezeigt. Doppelklick, um die verbleibenden Stunden zu bearbeiten. Ist die Tabelle leer, gibt es kein aktives Projekt.",
+  "Only active construction projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active construction.": "Es werden nur aktive Bauprojekte angezeigt. Doppelklick, um die verbleibenden Stunden zu bearbeiten. Ist die Tabelle leer, gibt es keinen aktiven Bau."
 }

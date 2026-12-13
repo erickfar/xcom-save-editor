@@ -37,11 +37,13 @@ para usarse sin editar JSON a mano.
   grandes y objetos pequeños, con nombres leídos de la instalación del juego.
 - **Resumen** con dinero, científicos, ingenieros, soldados, satélites y pánico.
 - **Soldados**: nombre, apodo, rango, clase, estado, PV, puntería, voluntad, XP,
-  bajas y misiones. Incluye el **árbol de habilidades por clase y rango**, con
-  una elección por rango y conservación de habilidades adicionales.
-- **Base**: investigación, forja y construcción, con estado y horas; solo se
-  editan las horas de proyectos activos, y los estados completados quedan en
-  solo lectura para no romper dependencias.
+  bajas y misiones. La lista se ordena por fuerza y oculta por defecto a heridos
+  y KIA, con opción de incluirlos. Incluye el **árbol de habilidades por clase y
+  rango**, con una elección por rango, bloqueo de rangos superiores y asignación
+  de clase a un recluta.
+- **Base**: solo se muestran investigaciones, proyectos de forja y
+  construcciones en curso; la investigación actual aparece como **Investigando**
+  y solo se editan sus horas, manteniendo dependencias y recursos.
 - **Unidades tácticas**: soldados y alienígenas, PV base, PV actuales, puntería,
   voluntad, rango y XP.
 - **Objetos**: inventario con nombres leídos de la instalación del juego y

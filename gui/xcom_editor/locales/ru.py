@@ -273,5 +273,16 @@ TABLE = {
   "Thank you for using the editor.": "Спасибо за использование редактора.",
   "Not now": "Не сейчас",
   "Donate with PayPal": "Пожертвовать через PayPal",
-  "Could not open PayPal": "Не удалось открыть PayPal"
+  "Could not open PayPal": "Не удалось открыть PayPal",
+  "Only in-progress projects are shown. Completed or pending projects are hidden to avoid breaking dependencies.": "Показаны только проекты в процессе. Завершённые и ожидающие проекты скрыты, чтобы не нарушить зависимости.",
+  "Only current research projects are shown. Double-click to edit the remaining hours.": "Показаны только текущие исследования. Дважды щёлкните, чтобы изменить оставшиеся часы.",
+  "Only active foundry projects are shown. Double-click to edit the remaining hours.": "Показаны только активные проекты фондри. Дважды щёлкните, чтобы изменить оставшиеся часы.",
+  "Only active construction projects are shown. Double-click to edit the remaining hours.": "Показаны только активные проекты строительства. Дважды щёлкните, чтобы изменить оставшиеся часы.",
+  "Researching": "Исследуется",
+  "Include wounded and casualties": "Включая раненых и выбывших",
+  "This tab shows only in-progress projects; researched and pending technologies and completed history are hidden to avoid breaking dependencies.\n\nResearch: current project and remaining hours.\n\nFoundry: active projects and remaining hours.\n\nConstruction: facilities and items in production.\n\nAdvancing the hours of a project that was already started does not invent resources or skip requirements; the game applies rewards and unlocks when the project finishes. Make a copy before testing.": "Эта вкладка показывает только проекты в процессе; исследованные и ожидающие технологии и завершённая история скрыты, чтобы не нарушить зависимости.\n\nИсследования: текущий проект и оставшиеся часы.\n\nФондри: активные проекты и оставшиеся часы.\n\nСтроительство: объекты и предметы в производстве.\n\nУскорение уже начатого проекта не создаёт ресурсы и не обходит требования; игра выдаёт награды и разблокировки по завершении. Перед проверкой сделайте копию.",
+  "Only abilities up to the current rank can be edited.": "Редактировать можно только способности до текущего ранга.",
+  "Only current research projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active research.": "Показаны только текущие исследования. Дважды щёлкните, чтобы изменить оставшиеся часы. Если таблица пуста, активных исследований нет.",
+  "Only active foundry projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active project.": "Показаны только активные проекты фондри. Дважды щёлкните, чтобы изменить оставшиеся часы. Если таблица пуста, активных проектов нет.",
+  "Only active construction projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active construction.": "Показаны только активные проекты строительства. Дважды щёлкните, чтобы изменить оставшиеся часы. Если таблица пуста, активных проектов нет."
 }

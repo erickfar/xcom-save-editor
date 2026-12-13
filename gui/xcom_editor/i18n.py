@@ -166,6 +166,20 @@ EN = {
     "Los estados completados son de solo lectura para no romper dependencias. Solo se editan las horas de proyectos activos.":
         "Completed states are read-only to avoid breaking dependencies. Only "
         "the hours of active projects can be edited.",
+    "Solo se muestran proyectos en curso. Los proyectos completados o pendientes no aparecen para no romper dependencias.":
+        "Only in-progress projects are shown. Completed or pending projects are "
+        "hidden to avoid breaking dependencies.",
+    "Solo se muestran las investigaciones en curso. Doble clic para editar las horas restantes. Si la tabla está vacía, no hay ninguna investigación activa.":
+        "Only current research projects are shown. Double-click to edit the "
+        "remaining hours. If the table is empty, there is no active research.",
+    "Solo se muestran los proyectos de forja en curso. Doble clic para editar las horas restantes. Si la tabla está vacía, no hay ningún proyecto activo.":
+        "Only active foundry projects are shown. Double-click to edit the "
+        "remaining hours. If the table is empty, there is no active project.",
+    "Solo se muestran las construcciones en curso. Doble clic para editar las horas restantes. Si la tabla está vacía, no hay ninguna construcción activa.":
+        "Only active construction projects are shown. Double-click to edit the "
+        "remaining hours. If the table is empty, there is no active construction.",
+    "Investigando": "Researching",
+    "Incluir heridos y bajas": "Include wounded and casualties",
     "La fila «En curso» muestra las horas restantes; doble clic para cambiarlas. Las tecnologías completadas son de solo lectura.":
         "The “In progress” row shows the remaining hours; double-click to "
         "change them. Researched technologies are read-only.",
@@ -187,6 +201,15 @@ EN = {
         "Advancing the hours of a project that was already started does not "
         "invent resources or skip requirements; the game applies rewards and "
         "unlocks when the project finishes. Make a copy before testing.",
+    "Esta pestaña muestra únicamente proyectos en curso; las tecnologías investigadas, las pendientes y el historial completado no se listan para no romper dependencias.\n\nInvestigación: proyecto actual y horas restantes.\n\nForja: proyectos activos y horas restantes.\n\nConstrucción: instalaciones y objetos en producción.\n\nAdelantar las horas de un proyecto ya iniciado no inventa recursos ni salta requisitos; el juego aplica las recompensas y desbloqueos cuando el proyecto termina. Haz una copia antes de probar.":
+        "This tab shows only in-progress projects; researched and pending "
+        "technologies and completed history are hidden to avoid breaking "
+        "dependencies.\n\nResearch: current project and remaining hours.\n\n"
+        "Foundry: active projects and remaining hours.\n\nConstruction: "
+        "facilities and items in production.\n\nAdvancing the hours of a "
+        "project that was already started does not invent resources or skip "
+        "requirements; the game applies rewards and unlocks when the project "
+        "finishes. Make a copy before testing.",
     "¿Qué es esto?": "What is this?",
     "Cómo funciona Base": "How the Base tab works",
     "Doble clic en una tecnología para marcarla como investigada o pendiente. La fila «En curso» muestra las horas restantes; doble clic para cambiarlas.":
@@ -345,6 +368,8 @@ EN = {
     "Ninguna": "None",
     "Elige una habilidad por rango. Las habilidades adicionales se conservan.":
         "Choose one ability per rank. Additional abilities are preserved.",
+    "Solo se pueden editar habilidades hasta el rango actual.":
+        "Only abilities up to the current rank can be edited.",
     "Pasa el cursor sobre una habilidad para ver su descripción.":
         "Hover over an ability to see its description.",
     "Sin descripción disponible.":

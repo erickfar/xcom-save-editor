@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.6.0 — 2026-12-13
+
+### Añadido
+
+- La lista de soldados ordena por rango, equipamiento y estadísticas, y oculta
+  por defecto a heridos, MIA y KIA. La casilla **Incluir heridos y bajas**
+  permite verlos.
+- Los reclutas sin clase pueden recibir una clase desde el diálogo; después se
+  puede ajustar el rango y editar el árbol.
+- El árbol de habilidades solo permite editar hasta el rango seleccionado; los
+  rangos superiores quedan deshabilitados.
+
+### Cambiado
+
+- La pestaña Base muestra únicamente proyectos en curso. La investigación actual
+  aparece como **Investigando**, no como investigada.
+- Las tablas vacías y las ayudas explican que no hay proyectos activos.
+
 ## 0.5.2 — 2026-12-12
 
 ### Añadido

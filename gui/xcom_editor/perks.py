@@ -113,6 +113,23 @@ CLASS_TREES: Dict[str, List[Tuple[int, List[int]]]] = {
 }
 
 
+CLASS_CHOICES = [
+    "eSC_None",
+    "eSC_Assault",
+    "eSC_Sniper",
+    "eSC_HeavyWeapons",
+    "eSC_Support",
+]
+
+CLASS_WEAPON = {
+    "eSC_None": "eWP_None",
+    "eSC_Assault": "eWP_Assault",
+    "eSC_Sniper": "eWP_Sniper",
+    "eSC_HeavyWeapons": "eWP_Heavy",
+    "eSC_Support": "eWP_Support",
+}
+
+
 @dataclass
 class PerkData:
     props: List[Property]

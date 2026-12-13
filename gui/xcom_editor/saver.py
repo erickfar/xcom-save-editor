@@ -214,6 +214,26 @@ def set_enum_number(save: SaveFile, prop: Property, number: int):
     save.mark_dirty()
 
 
+def set_enum_name_resize(save: SaveFile, prop: Property, name: str):
+    """Change a named enum even when the new name has a different length.
+
+    Serializer-based saves can rewrite the name table, so this is limited to
+    strategy saves by the caller.
+    """
+    ev = prop.enum_value
+    if ev is None:
+        raise ParseError("la propiedad no es un enum con nombre")
+    if save.tactical:
+        raise ParseError(i18n.tr(
+            "En una partida táctica los textos deben conservar la misma longitud "
+            "para no romper la sección de datos que conservamos."
+        ))
+    ev.name = name
+    prop.value = name
+    save.rebuild_needed = True
+    save.mark_dirty()
+
+
 def set_enum_name(save: SaveFile, prop: Property, name: str):
     ev = prop.enum_value
     if ev is None or prop.enum_type == "None":

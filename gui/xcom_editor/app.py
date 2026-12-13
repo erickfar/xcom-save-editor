@@ -20,7 +20,7 @@ from .parser import ParseError, parse_save
 from .paths import SaveInfo, SaveLocation, detect_locations, documents_dir, list_saves
 from .sections import (
     CountryRow, ItemRow, SoldierRow, UnitRow, build_summary, countries,
-    storage_items, strategy_soldiers, tactical_units,
+    soldier_power, storage_items, strategy_soldiers, tactical_units,
 )
 from .dialogs import (
     CountryDialog, DonationDialog, ItemDialog, PropertyDialog, SoldierDialog,
@@ -96,6 +96,8 @@ class XcomEditor(tk.Tk):
         self.var_path = tk.StringVar(value="")
         self.var_filter = tk.StringVar(value="")
         self.var_soldier_filter = tk.StringVar(value="")
+        self.var_show_unavailable = tk.BooleanVar(value=False)
+        self.soldier_view = []
         self.var_unit_filter = tk.StringVar(value="")
         self.var_item_filter = tk.StringVar(value="")
         self.var_data_filter = tk.StringVar(value="")
@@ -291,6 +293,10 @@ class XcomEditor(tk.Tk):
         _bar, self.soldier_count = self._table_toolbar(
             self.tab_soldiers, self.var_soldier_filter, "Buscar soldado…",
             self._refresh_soldiers, self.edit_soldier)
+        ttk.Checkbutton(_bar, text=T("Incluir heridos y bajas"),
+                        variable=self.var_show_unavailable,
+                        command=self._refresh_soldiers).pack(
+            side="left", padx=(10, 0))
         self.soldier_tree = self._make_table(
             self.tab_soldiers,
             ("nombre", "rango", "clase", "estado", "pv", "aim", "will", "xp", "bajas", "misiones"),
@@ -360,9 +366,9 @@ class XcomEditor(tk.Tk):
                                "de la partida."),
                  bg=BG, fg=MUTED, font=font(8), anchor="w", justify="left",
                  wraplength=700).pack(fill="x", pady=(2, 4))
-        tk.Label(intro, text=T("Los estados completados son de solo lectura "
-                               "para no romper dependencias. Solo se editan las "
-                               "horas de proyectos activos."),
+        tk.Label(intro, text=T("Solo se muestran proyectos en curso. Los "
+                               "proyectos completados o pendientes no aparecen "
+                               "para no romper dependencias."),
                  bg=BG, fg=AMBER, font=font(8), anchor="w", justify="left",
                  wraplength=700).pack(fill="x", pady=(0, 8))
         self.base_notebook = ttk.Notebook(self.tab_base)
@@ -374,14 +380,17 @@ class XcomEditor(tk.Tk):
         self.base_notebook.add(foundry, text=T("Forja"))
         self.base_notebook.add(construction, text=T("Construcción"))
         self._base_hint(research, T(
-            "La fila «En curso» muestra las horas restantes; doble clic para "
-            "cambiarlas. Las tecnologías completadas son de solo lectura."))
+            "Solo se muestran las investigaciones en curso. Doble clic para "
+            "editar las horas restantes. Si la tabla está vacía, no hay "
+            "ninguna investigación activa."))
         self._base_hint(foundry, T(
-            "Solo el proyecto activo permite editar horas; el historial de "
-            "proyectos completados es de solo lectura."))
+            "Solo se muestran los proyectos de forja en curso. Doble clic para "
+            "editar las horas restantes. Si la tabla está vacía, no hay "
+            "ningún proyecto activo."))
         self._base_hint(construction, T(
-            "Proyectos de instalaciones y objetos en curso. Doble clic para "
-            "editar las horas restantes."))
+            "Solo se muestran las construcciones en curso. Doble clic para "
+            "editar las horas restantes. Si la tabla está vacía, no hay "
+            "ninguna construcción activa."))
         self.research_tree = self._make_table(
             research, ("tech", "estado", "horas"),
             (T("Tecnología"), T("Estado"), T("Horas")), (420, 140, 80))
@@ -404,14 +413,12 @@ class XcomEditor(tk.Tk):
 
     def _show_base_help(self):
         messagebox.showinfo(T("Cómo funciona Base"), T(
-            "Investigación: la lista muestra tecnologías investigadas, "
-            "pendientes y la investigación en curso. Solo puedes editar las "
-            "horas del proyecto actual; los estados completados son de solo "
-            "lectura para no romper sus dependencias.\n\n"
-            "Forja: «Completado» indica que el proyecto está en el historial. "
-            "Solo el proyecto activo permite editar las horas restantes.\n\n"
-            "Construcción: instalaciones y objetos que se están produciendo, "
-            "con sus horas restantes.\n\n"
+            "Esta pestaña muestra únicamente proyectos en curso; las "
+            "tecnologías investigadas, las pendientes y el historial completado "
+            "no se listan para no romper dependencias.\n\n"
+            "Investigación: proyecto actual y horas restantes.\n\n"
+            "Forja: proyectos activos y horas restantes.\n\n"
+            "Construcción: instalaciones y objetos en producción.\n\n"
             "Adelantar las horas de un proyecto ya iniciado no inventa "
             "recursos ni salta requisitos; el juego aplica las recompensas y "
             "desbloqueos cuando el proyecto termina. Haz una copia antes de "
@@ -426,26 +433,16 @@ class XcomEditor(tk.Tk):
         if self.save is None or self.save.tactical:
             return
         self.base = read_base(self.save, self.loc)
-        for index, row in enumerate(self.base.research):
-            if row.researched:
-                state = T("Investigado")
-            elif row.current:
-                state = T("En curso")
-            else:
-                state = T("Pendiente")
-            hours = row.hours if row.current else ""
-            self.research_tree.insert("", "end", iid=f"research-{index}",
-                                      values=(row.name, state, hours))
-        for index, row in enumerate(self.base.foundry):
-            if row.completed:
-                state = T("Completado")
-            elif row.active:
-                state = T("En curso")
-            else:
-                state = T("Disponible")
-            hours = row.hours if row.active else ""
-            self.foundry_tree.insert("", "end", iid=f"foundry-{index}",
-                                     values=(row.name, state, hours))
+        research = [row for row in self.base.research if row.current]
+        for index, row in enumerate(research):
+            self.research_tree.insert(
+                "", "end", iid=f"research-{index}",
+                values=(row.name, T("Investigando"), row.hours))
+        foundry = [row for row in self.base.foundry if row.active]
+        for index, row in enumerate(foundry):
+            self.foundry_tree.insert(
+                "", "end", iid=f"foundry-{index}",
+                values=(row.name, T("En curso"), row.hours))
         for index, row in enumerate(self.base.construction):
             kind = T("Instalación") if row.kind == "facility" else T("Objeto")
             quantity = row.quantity if row.kind == "item" else ""
@@ -457,8 +454,9 @@ class XcomEditor(tk.Tk):
         selection = self.research_tree.selection()
         if not selection or self.save is None:
             return
-        row = self.base.research[int(selection[0].split("-", 1)[1])]
-        if not row.current or row.hours_prop is None:
+        research = [item for item in self.base.research if item.current]
+        row = research[int(selection[0].split("-", 1)[1])]
+        if row.hours_prop is None:
             self.var_status.set(T("Solo se puede editar la investigación actual."))
             return
         value = ValueDialog.ask_int(self, T("Horas restantes"),
@@ -472,8 +470,9 @@ class XcomEditor(tk.Tk):
         selection = self.foundry_tree.selection()
         if not selection or self.save is None:
             return
-        row = self.base.foundry[int(selection[0].split("-", 1)[1])]
-        if not row.active or row.hours_prop is None:
+        foundry = [item for item in self.base.foundry if item.active]
+        row = foundry[int(selection[0].split("-", 1)[1])]
+        if row.hours_prop is None:
             self.var_status.set(T("Solo se editan las horas de proyectos activos."))
             return
         value = ValueDialog.ask_int(self, T("Horas restantes"),
@@ -1100,8 +1099,13 @@ class XcomEditor(tk.Tk):
             return
         self.soldier_tree.delete(*self.soldier_tree.get_children())
         query = self.var_soldier_filter.get().strip().lower()
+        show_unavailable = bool(self.var_show_unavailable.get())
+        rows = [s for s in self.soldiers
+                if show_unavailable or s.status_key == "active"]
+        rows.sort(key=soldier_power, reverse=True)
+        self.soldier_view = []
         shown = 0
-        for i, s in enumerate(self.soldiers):
+        for s in rows:
             if query and query not in f"{s.full_name} {s.rank_name} {s.class_name} {s.status}".lower():
                 continue
             tags = []
@@ -1111,8 +1115,10 @@ class XcomEditor(tk.Tk):
                 tags = ["mia"]
             elif s.wounded:
                 tags = ["wounded"]
+            index = len(self.soldier_view)
+            self.soldier_view.append(s)
             self.soldier_tree.insert(
-                "", "end", iid=f"soldier-{i}",
+                "", "end", iid=f"soldier-{index}",
                 values=(s.full_name, s.rank_name, s.class_name, s.status,
                         s.hp, s.aim, s.will, s.xp, s.kills, s.missions),
                 tags=tags,
@@ -1128,7 +1134,7 @@ class XcomEditor(tk.Tk):
             return None
         try:
             idx = int(sel[0].split("-")[1])
-            return self.soldiers[idx]
+            return self.soldier_view[idx]
         except (ValueError, IndexError):
             return None
 

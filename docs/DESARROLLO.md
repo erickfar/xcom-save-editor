@@ -119,8 +119,14 @@ resúmenes genéricos. No se incluyen textos del juego en el repositorio.
 `gui/xcom_editor/perks.py` contiene los árboles de clase y la tabla de IDs
 internos de `EPerk`. El save guarda un array fijo `m_kChar.aUpgrades`; cada
 índice es un perk y el valor `1` indica que el soldado lo tiene. El diálogo
-muestra una elección por rango (radio buttons), conserva las habilidades que no
-pertenecen al árbol (genes, MEC, oficial) y escribe el array al aplicar.
+muestra una elección por rango (radio buttons), deshabilita los rangos superiores
+al rango actual, conserva las habilidades que no pertenecen al árbol (genes, MEC,
+oficial) y escribe el array al aplicar.
+
+Para un recluta sin clase, el diálogo ofrece asignar una clase. El cambio
+reescribe `TSoldier.kClass.eType`, `eWeaponType` y `strName` y usa el serializador
+completo; es una operación de tamaño variable y solo se aplica a partidas de
+estrategia.
 
 Los árboles se contrastaron con las páginas de clase de Ufopaedia para EU2012:
 Asalto, Francotirador, Pesado y Apoyo. Los IDs de la parte alta del enum
@@ -135,12 +141,12 @@ Mayhem = 94) se verificaron con soldados reales de la partida de prueba.
 - `XGFacility_Engineering.m_arrFoundryHistory` y `m_arrFoundryProjects`;
 - `m_arrFacilityProjects`, `m_arrItemProjects` y `XGBase.m_arrFacilities`.
 
-Las vistas permiten editar las horas restantes de proyectos activos. Los flags
-de tecnologías ya investigadas y el historial de la forja son de solo lectura:
-cambiarlos directamente no reconstruye dependencias, desbloqueos ni recursos.
-Los arrays son de tamaño fijo, así que se parchean en el lugar; no se añaden ni
-eliminan proyectos. El juego aplica recompensas y desbloqueos cuando termina el
-proyecto activo.
+Las vistas muestran únicamente proyectos en curso y permiten editar las horas
+restantes. Las tecnologías ya investigadas, las pendientes y el historial de la
+forja no se listan: cambiarlos directamente no reconstruye dependencias,
+desbloqueos ni recursos. Los arrays son de tamaño fijo, así que se parchean en el
+lugar; no se añaden ni eliminan proyectos. El juego aplica recompensas y
+desbloqueos cuando termina el proyecto activo.
 
 Al editar arrays numéricos usa `saver.set_array_int`; el parser calcula el
 desplazamiento de cada `ArrayElement` desde el inicio real del array.

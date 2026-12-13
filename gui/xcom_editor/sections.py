@@ -11,10 +11,22 @@ from .model import Checkpoint, Property, SaveFile, prop_by_name, props_by_name
 __all__ = [
     "Summary", "SoldierRow", "ItemRow", "CountryRow", "UnitRow",
     "build_summary", "strategy_soldiers", "tactical_units", "storage_items",
-    "countries",
+    "countries", "soldier_power",
 ]
 
 
+
+
+def soldier_power(row: "SoldierRow"):
+    """Sort key: rank first, then equipment tier and combat stats."""
+    from .equipment import read_inventory
+
+    inventory = read_inventory(row.checkpoint, None)
+    large = max(inventory.large_ids, default=0)
+    small = max(inventory.small_ids, default=0)
+    equipment = (inventory.armor_id * 2 + large * 10 + small * 2 +
+                 inventory.pistol_id)
+    return (row.rank, equipment, sum(row.stats or []), row.xp, row.kills)
 
 
 # ---------------------------------------------------------------------------

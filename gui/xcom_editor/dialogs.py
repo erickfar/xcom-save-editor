@@ -10,8 +10,13 @@ from . import i18n, saver
 from .donation import DONATION_URL
 from .equipment import EQUIP_NONE, ItemCatalog, read_inventory
 from .model import Property, SaveFile, XString
-from .perks import CLASS_TREES, perk_description, perk_name, read_perks, tree_ids
-from .sections import CountryRow, ItemRow, SoldierRow, UnitRow
+from .perks import (
+    CLASS_CHOICES, CLASS_TREES, CLASS_WEAPON, perk_description, perk_name,
+    read_perks, tree_ids,
+)
+from .sections import (
+    CountryRow, ItemRow, SoldierRow, UnitRow, _struct, _struct_prop,
+)
 from .theme import (
     ACCENT, AMBER, BG, BORDER, DANGER, FAINT, FG, MUTED, SURFACE, SURFACE_2,
     SURFACE_3, font,
@@ -309,6 +314,8 @@ class SoldierDialog(BaseDialog):
         self.loc = loc
         self.on_saved = on_saved
         self.perk_data = None
+        self.perk_class_enum = row.class_enum if not tactical else None
+        self.class_var = None
         if not tactical:
             self.perk_data = read_perks(row.checkpoint)
 
@@ -340,9 +347,30 @@ class SoldierDialog(BaseDialog):
             self._entry(grid, r, 0, T("Apodo"), "nick", soldier.nickname)
             self._rank_choices = [loc.rank(i) for i in range(8)]
             self._rank_codes = list(range(8))
-            self._combo(grid, r, 2, T("Rango"), "rank", soldier.rank,
-                        self._rank_choices)
+            rank_combo = self._combo(
+                grid, r, 2, T("Rango"), "rank", soldier.rank,
+                self._rank_choices)
+            rank_combo.bind("<<ComboboxSelected>>",
+                            lambda e: self._on_rank_changed())
             r += 1
+            if not tactical and row.class_enum == "eSC_None":
+                labels = [T("Ninguna")] + [
+                    loc.class_name(enum) for enum in CLASS_CHOICES
+                    if enum != "eSC_None"]
+                self._class_map = dict(zip(labels, CLASS_CHOICES))
+                self.class_var = tk.StringVar(value=T("Ninguna"))
+                tk.Label(grid, text=T("Clase"), bg=BG, fg=MUTED,
+                         font=font(9), anchor="w").grid(
+                    row=r, column=0, sticky="w", pady=4, padx=(0, 8))
+                class_combo = ttk.Combobox(
+                    grid, textvariable=self.class_var, values=labels,
+                    state="readonly", width=20)
+                class_combo.grid(row=r, column=1, sticky="ew", pady=4,
+                                padx=(0, 14))
+                class_combo.bind(
+                    "<<ComboboxSelected>>",
+                    lambda e: self._on_class_changed())
+                r += 1
             self._int(grid, r, 0, "XP", "xp", soldier.xp, 0, 10_000_000)
             self._int(grid, r, 2, T("Bajas"), "kills", soldier.kills, 0, 1_000_000)
             r += 1
@@ -401,6 +429,7 @@ class SoldierDialog(BaseDialog):
         self.perk_vars = {}
         self.perk_rank_vars = {}
         self.perk_rank_choices = {}
+        self.perk_rank_widgets = {}
         if not tactical:
             self._build_perks()
             self.catalog = ItemCatalog(loc)
@@ -429,7 +458,7 @@ class SoldierDialog(BaseDialog):
         tk.Label(
             parent,
             text=T("Clase: {class}", **{
-                "class": self.loc.class_name(self.row.class_enum) or T("Ninguna")}),
+                "class": self.loc.class_name(self.perk_class_enum) or T("Ninguna")}),
             bg=BG, fg=AMBER, font=font(8, "bold"), anchor="w",
         ).pack(fill="x", padx=10, pady=(3, 1))
         tk.Label(
@@ -438,7 +467,13 @@ class SoldierDialog(BaseDialog):
                    "se conservan."),
             bg=BG, fg=MUTED, font=font(8), anchor="w", justify="left",
             wraplength=300,
-        ).pack(fill="x", padx=10, pady=(1, 6))
+        ).pack(fill="x", padx=10, pady=(1, 2))
+        tk.Label(
+            parent,
+            text=T("Solo se pueden editar habilidades hasta el rango actual."),
+            bg=BG, fg=AMBER, font=font(8), anchor="w", justify="left",
+            wraplength=300,
+        ).pack(fill="x", padx=10, pady=(0, 6))
         tk.Label(
             parent,
             text=T("Pasa el cursor sobre una habilidad para ver su descripción."),
@@ -448,7 +483,7 @@ class SoldierDialog(BaseDialog):
 
         self.perk_help_var = tk.StringVar(value="")
         selected = set(self.perk_data.selected)
-        class_tree = CLASS_TREES.get(self.row.class_enum, [])
+        class_tree = CLASS_TREES.get(self.perk_class_enum, [])
         if class_tree:
             for rank, choices in class_tree:
                 line = tk.Frame(parent, bg=BG)
@@ -462,6 +497,7 @@ class SoldierDialog(BaseDialog):
                 var = tk.IntVar(value=current)
                 self.perk_rank_vars[rank] = var
                 self.perk_rank_choices[rank] = choices
+                widgets = []
                 for perk_id in choices:
                     rb = ttk.Radiobutton(
                         options, text=perk_name(self.loc, perk_id),
@@ -469,13 +505,15 @@ class SoldierDialog(BaseDialog):
                         command=lambda pid=perk_id: self._show_perk_help(pid))
                     rb.pack(anchor="w", pady=0)
                     rb.bind("<Enter>", lambda e, pid=perk_id: self._show_perk_help(pid))
+                    widgets.append(rb)
+                self.perk_rank_widgets[rank] = widgets
         else:
             tk.Label(parent, text=T("Esta clase no tiene un árbol de "
                                     "habilidades conocido."),
                      bg=BG, fg=MUTED, font=font(8), anchor="w",
                      wraplength=300).pack(fill="x", padx=10, pady=(2, 4))
 
-        known = set(tree_ids(self.row.class_enum))
+        known = set(tree_ids(self.perk_class_enum))
         extras = [pid for pid in self.perk_data.selected if pid not in known]
         if extras:
             tk.Label(parent, text=T("Otras habilidades"), bg=BG, fg=AMBER,
@@ -499,6 +537,41 @@ class SoldierDialog(BaseDialog):
                         for pid in choices if pid in selected), None)
         if initial is not None:
             self._show_perk_help(initial)
+        self._apply_perk_gating()
+
+    def _on_class_changed(self):
+        if self.class_var is None or self.perks_col is None:
+            return
+        self.perk_class_enum = self._class_map.get(
+            self.class_var.get(), "eSC_None")
+        for child in self.perks_col.winfo_children():
+            child.destroy()
+        self.perk_vars = {}
+        self.perk_rank_vars = {}
+        self.perk_rank_choices = {}
+        self.perk_rank_widgets = {}
+        self._build_perks()
+
+    def _on_rank_changed(self):
+        self._apply_perk_gating()
+
+    def _apply_perk_gating(self):
+        try:
+            rank = self._rank_codes[self._rank_choices.index(
+                self.vars["rank"].get())]
+        except (KeyError, ValueError):
+            return
+        for tier, widgets in self.perk_rank_widgets.items():
+            enabled = 0 < rank and tier <= rank
+            for widget in widgets:
+                try:
+                    widget.state(["!disabled"] if enabled else ["disabled"])
+                except tk.TclError:
+                    pass
+            if not enabled:
+                var = self.perk_rank_vars.get(tier)
+                if var is not None:
+                    var.set(0)
 
     def _show_perk_help(self, perk_id: int):
         text = perk_description(self.loc, perk_id)
@@ -660,6 +733,7 @@ class SoldierDialog(BaseDialog):
                           state="readonly", width=20)
         cb.grid(row=row, column=col + 1, sticky="ew", pady=4, padx=(0, 14))
         self.vars[key] = var
+        return cb
 
     def _readonly_stat(self, parent, row, col, label, value):
         tk.Label(parent, text=label, bg=BG, fg=MUTED, font=font(9),
@@ -699,6 +773,25 @@ class SoldierDialog(BaseDialog):
             if soldier.rank_prop is not None:
                 saver.set_int(save, soldier.rank_prop, self._rank_codes[
                     self._rank_choices.index(rank)])
+            if self.class_var is not None:
+                new_class = self._class_map.get(self.class_var.get(), "eSC_None")
+                if new_class != row.class_enum:
+                    soldier_struct = _struct(row.checkpoint, "m_kSoldier")
+                    class_struct = _struct(soldier_struct, "kClass")
+                    etype = _struct_prop(class_struct, "eType")
+                    weapon = _struct_prop(class_struct, "eWeaponType")
+                    class_name = _struct_prop(class_struct, "strName")
+                    if etype is not None:
+                        saver.set_enum_name_resize(save, etype, new_class)
+                    if weapon is not None:
+                        saver.set_enum_name_resize(
+                            save, weapon, CLASS_WEAPON.get(new_class, "eWP_None"))
+                    if class_name is not None and class_name.value is not None:
+                        saver.set_string(
+                            save, class_name.value,
+                            self.loc.class_name(new_class) or T("Ninguna"))
+                    row.class_enum = new_class
+                    row.class_name = self.loc.class_name(new_class)
             for key, prop in (
                 ("xp", soldier.xp_prop), ("kills", soldier.kills_prop),
                 ("missions", soldier.missions_prop), ("psi_xp", soldier.psi_xp_prop),

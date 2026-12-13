@@ -34,11 +34,13 @@ written in Python/Tkinter.
   weapons and small items, with names read from the local game installation.
 - **Summary** with cash, scientists, engineers, soldiers, satellites and panic.
 - **Soldiers**: name, nickname, rank, class, status, base HP, aim, will, XP,
-  kills and missions. The editor also shows the class **ability tree by rank**,
-  with one choice per rank and additional abilities preserved.
-- **Base**: research, foundry and construction projects, with state and hours;
-  only the hours of active projects are editable, while completed states remain
-  read-only so dependencies stay intact.
+  kills and missions. The list is sorted strongest-first and hides wounded/KIA
+  soldiers by default, with an option to include them. The class **ability tree
+  by rank** allows one choice per rank, locks higher ranks, and can assign a
+  class to a rookie.
+- **Base**: only in-progress research, foundry and construction projects are
+  shown; the current research is labelled **Researching** and only its hours can
+  be edited, keeping dependencies and resources intact.
 - **Tactical units**: soldiers and aliens, base/effective HP, aim, will, rank
   and XP.
 - **Items**: inventory with names read from the local game and editable counts.

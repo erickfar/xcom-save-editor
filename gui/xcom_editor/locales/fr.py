@@ -273,5 +273,16 @@ TABLE = {
   "Thank you for using the editor.": "Merci d'utiliser l'éditeur.",
   "Not now": "Pas maintenant",
   "Donate with PayPal": "Faire un don avec PayPal",
-  "Could not open PayPal": "Impossible d’ouvrir PayPal"
+  "Could not open PayPal": "Impossible d’ouvrir PayPal",
+  "Only in-progress projects are shown. Completed or pending projects are hidden to avoid breaking dependencies.": "Seuls les projets en cours sont affichés. Les projets terminés ou en attente sont masqués pour ne pas casser les dépendances.",
+  "Only current research projects are shown. Double-click to edit the remaining hours.": "Seuls les projets de recherche en cours sont affichés. Double-cliquez pour modifier les heures restantes.",
+  "Only active foundry projects are shown. Double-click to edit the remaining hours.": "Seuls les projets de fonderie actifs sont affichés. Double-cliquez pour modifier les heures restantes.",
+  "Only active construction projects are shown. Double-click to edit the remaining hours.": "Seuls les projets de construction actifs sont affichés. Double-cliquez pour modifier les heures restantes.",
+  "Researching": "En cours de recherche",
+  "Include wounded and casualties": "Inclure les blessés et les pertes",
+  "This tab shows only in-progress projects; researched and pending technologies and completed history are hidden to avoid breaking dependencies.\n\nResearch: current project and remaining hours.\n\nFoundry: active projects and remaining hours.\n\nConstruction: facilities and items in production.\n\nAdvancing the hours of a project that was already started does not invent resources or skip requirements; the game applies rewards and unlocks when the project finishes. Make a copy before testing.": "Cet onglet affiche uniquement les projets en cours ; les technologies étudiées ou en attente et l’historique terminé sont masqués pour ne pas casser les dépendances.\n\nRecherche : projet actuel et heures restantes.\n\nFonderie : projets actifs et heures restantes.\n\nConstruction : installations et objets en production.\n\nAvancer les heures d’un projet déjà lancé ne crée pas de ressources et ne saute pas les prérequis ; le jeu applique récompenses et déblocages à la fin. Faites une copie avant de tester.",
+  "Only abilities up to the current rank can be edited.": "Seules les compétences jusqu’au grade actuel sont modifiables.",
+  "Only current research projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active research.": "Seuls les projets de recherche en cours sont affichés. Double-cliquez pour modifier les heures restantes. Si le tableau est vide, aucune recherche n’est active.",
+  "Only active foundry projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active project.": "Seuls les projets de fonderie actifs sont affichés. Double-cliquez pour modifier les heures restantes. Si le tableau est vide, aucun projet n’est actif.",
+  "Only active construction projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active construction.": "Seuls les projets de construction actifs sont affichés. Double-cliquez pour modifier les heures restantes. Si le tableau est vide, aucune construction n’est active."
 }

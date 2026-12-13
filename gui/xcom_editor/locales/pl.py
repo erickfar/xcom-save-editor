@@ -273,5 +273,16 @@ TABLE = {
   "Thank you for using the editor.": "Dziękujemy za korzystanie z edytora.",
   "Not now": "Nie teraz",
   "Donate with PayPal": "Wesprzyj przez PayPal",
-  "Could not open PayPal": "Nie można otworzyć PayPal"
+  "Could not open PayPal": "Nie można otworzyć PayPal",
+  "Only in-progress projects are shown. Completed or pending projects are hidden to avoid breaking dependencies.": "Wyświetlane są tylko projekty w toku. Ukończone i oczekujące projekty są ukryte, aby nie psuć zależności.",
+  "Only current research projects are shown. Double-click to edit the remaining hours.": "Wyświetlane są tylko bieżące badania. Kliknij dwukrotnie, aby edytować pozostałe godziny.",
+  "Only active foundry projects are shown. Double-click to edit the remaining hours.": "Wyświetlane są tylko aktywne projekty kuźni. Kliknij dwukrotnie, aby edytować pozostałe godziny.",
+  "Only active construction projects are shown. Double-click to edit the remaining hours.": "Wyświetlane są tylko aktywne projekty budowy. Kliknij dwukrotnie, aby edytować pozostałe godziny.",
+  "Researching": "Badane",
+  "Include wounded and casualties": "Uwzględnij rannych i poległych",
+  "This tab shows only in-progress projects; researched and pending technologies and completed history are hidden to avoid breaking dependencies.\n\nResearch: current project and remaining hours.\n\nFoundry: active projects and remaining hours.\n\nConstruction: facilities and items in production.\n\nAdvancing the hours of a project that was already started does not invent resources or skip requirements; the game applies rewards and unlocks when the project finishes. Make a copy before testing.": "Ta karta pokazuje tylko projekty w toku; zbadane i oczekujące technologie oraz ukończona historia są ukryte, aby nie psuć zależności.\n\nBadania: bieżący projekt i pozostałe godziny.\n\nKuźnia: aktywne projekty i pozostałe godziny.\n\nBudowa: obiekty i przedmioty w produkcji.\n\nPrzyspieszanie już rozpoczętego projektu nie tworzy zasobów ani nie pomija wymagań; gra przyznaje nagrody i odblokowuje elementy po ukończeniu. Przed testem utwórz kopię.",
+  "Only abilities up to the current rank can be edited.": "Można edytować tylko umiejętności do bieżącego stopnia.",
+  "Only current research projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active research.": "Wyświetlane są tylko bieżące badania. Kliknij dwukrotnie, aby edytować pozostałe godziny. Jeśli tabela jest pusta, nie ma aktywnych badań.",
+  "Only active foundry projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active project.": "Wyświetlane są tylko aktywne projekty kuźni. Kliknij dwukrotnie, aby edytować pozostałe godziny. Jeśli tabela jest pusta, nie ma aktywnego projektu.",
+  "Only active construction projects are shown. Double-click to edit the remaining hours. If the table is empty, there is no active construction.": "Wyświetlane są tylko aktywne projekty budowy. Kliknij dwukrotnie, aby edytować pozostałe godziny. Jeśli tabela jest pusta, nie ma aktywnej budowy."
 }
